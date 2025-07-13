@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <title>Register - GrubGo</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 flex items-center justify-center h-screen">
+  <form method="POST" class="bg-white p-8 rounded-xl shadow-md w-96 space-y-4">
+  {% csrf_token %}
+  <h2 class="text-2xl font-semibold text-center">Register</h2>
+
+  {% for message in messages %}
+    <p class="text-red-600 text-sm">{{ message }}</p>
+  {% endfor %}
+
+  <input name="username" placeholder="Username" class="w-full p-2 border rounded-lg" required>
+  <input name="email" type="email" placeholder="Email" class="w-full p-2 border rounded-lg" required>
+  <input name="password" type="password" placeholder="Password" class="w-full p-2 border rounded-lg" required>
+  <input name="confirm_password" type="password" placeholder="Confirm Password" class="w-full p-2 border rounded-lg" required>
+
+  <select name="user_type" class="w-full p-2 border rounded-lg">
+    <option value="customer">Customer</option>
+    <option value="owner">Food Truck Owner</option>
+  </select>
+
+  <button type="submit" class="w-full bg-green-500 text-white p-2 rounded-lg hover:bg-green-600">Register</button>
+
+  <p class="text-sm text-center">Already have an account? <a href="{% url 'login' %}" class="text-blue-600">Login</a></p>
+</form>
+
+</body>
+</html>
