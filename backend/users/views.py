@@ -12,7 +12,7 @@ from django.contrib.auth import authenticate, login, logout
 from .models import UserProfile
 from django.contrib import messages
 from core.utils import get_lat_lng_from_location, haversine_distance
-from foodtrucks.models import FoodTruck
+from foodtrucks.models import FoodTruck,MenuItem
 
 load_dotenv()
 
@@ -53,7 +53,7 @@ def login_view(request):
             if user_type == 'customer':
                 return redirect('dashboard_customer')
             else:
-                return redirect('dashboard_owner')
+                return redirect('owner_dashboard')
         else:
             messages.error(request, "Invalid credentials.")
             return redirect('login')
@@ -80,10 +80,7 @@ from foodtrucks.models import FoodTruck
 
 @login_required
 def owner_dashboard(request):
-    # Redirect if not owner
-    if request.user.userprofile.user_type != 'owner':
-        return redirect('dashboard_customer')
-
+    # Only get the truck owned by the current user
     truck = FoodTruck.objects.filter(owner=request.user).first()
 
     if request.method == 'POST':
@@ -93,19 +90,17 @@ def owner_dashboard(request):
         latitude = request.POST.get('latitude')
         longitude = request.POST.get('longitude')
 
-        if not latitude or not longitude:
-            messages.error(request, "Please select a location on the map.")
-            return redirect('dashboard_owner')
-
         if truck:
+            # Update existing truck
             truck.name = name
             truck.description = description
             truck.location_name = location_name
             truck.latitude = latitude
             truck.longitude = longitude
             truck.save()
-            messages.success(request, "Food truck updated successfully!")
+            messages.success(request, "Food truck updated.")
         else:
+            # Create a new truck
             FoodTruck.objects.create(
                 owner=request.user,
                 name=name,
@@ -114,13 +109,15 @@ def owner_dashboard(request):
                 latitude=latitude,
                 longitude=longitude
             )
-            messages.success(request, "Food truck registered!")
+            messages.success(request, "Food truck registered.")
 
-        return redirect('dashboard_owner')
+        return redirect('owner_dashboard')
 
-    return render(request, 'dashboard_owner.html', {'truck': truck})
-
-
+    menu_items = MenuItem.objects.filter(food_truck=truck) if truck else []
+    return render(request, 'owner_dashboard.html', {
+        'truck': truck,
+        'menu_items': menu_items
+    })
 def customer_dashboard(request):
     trucks = []
     user_lat = user_lng = None
@@ -140,10 +137,14 @@ def customer_dashboard(request):
                 messages.error(request, "Could not find that location.")
 
         if user_lat and user_lng:
+            request.session['customer_lat'] = user_lat
+            request.session['customer_lng'] = user_lng
+            request.session['location_name'] = location_name or ""
             for truck in FoodTruck.objects.all():
                 distance = haversine_distance(user_lat, user_lng, truck.latitude, truck.longitude)
                 if distance <= 5:
                     trucks.append({
+                        'id': truck.id,
                         'name': truck.name,
                         'description': truck.description,
                         'lat': truck.latitude,
@@ -151,11 +152,12 @@ def customer_dashboard(request):
                         'distance': round(distance, 2)
                     })
             trucks.sort(key=lambda t: t['distance'])
-
+            print(trucks)
     return render(request, 'dashboard_customer.html', {
         'trucks': trucks,
         'user_lat': user_lat,
-        'user_lng': user_lng
+        'user_lng': user_lng,
+
     })
 
 

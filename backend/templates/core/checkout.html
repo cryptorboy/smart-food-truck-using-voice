@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-2xl mx-auto bg-white p-6 rounded shadow">
+  <h2 class="text-xl font-bold mb-4">🧾 Checkout</h2>
+
+  <form method="POST">
+    {% csrf_token %}
+    <div class="mb-4">
+      <p class="font-semibold">Select Payment Method:</p>
+      <label><input type="radio" name="payment_method" value="COD" required> Cash on Delivery</label><br>
+      <label><input type="radio" name="payment_method" value="ONLINE" required> Online Payment</label>
+    </div>
+
+    <div class="text-right">
+      <button type="submit" class="bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">
+        Place Order
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

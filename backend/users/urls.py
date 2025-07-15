@@ -23,7 +23,7 @@ urlpatterns = [
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
     path('dashboard/customer/', views.customer_dashboard, name='dashboard_customer'),
-    path('dashboard/owner/', views.owner_dashboard, name='dashboard_owner'),
+    path('dashboard/owner/', views.owner_dashboard, name='owner_dashboard'),
     path('api/voice-location/', views.parse_voice_location, name='parse_voice_location'),
 
 ]

@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="max-w-2xl mx-auto p-6 bg-white rounded shadow">
+  <h2 class="text-xl font-bold mb-4">Manage Menu - {{ truck.name }}</h2>
+
+  <a href="{% url 'add_menu_item' %}" class="bg-blue-600 text-white px-4 py-2 rounded mb-4 inline-block">+ Add Item</a>
+
+  {% for item in items %}
+    <li class="border p-3 rounded bg-white flex items-center gap-4">
+      {% if item.image %}
+        <img src="{{ item.image.url }}" alt="{{ item.name }}" class="h-16 w-16 rounded object-cover">
+      {% endif %}
+      <div class="flex-1">
+        <p class="font-semibold">{{ item.name }} - ₹{{ item.price }}</p>
+        <p class="text-sm text-gray-600">{{ item.description }}</p>
+        <p class="text-xs text-gray-500 italic">{{ item.get_category_display }}</p>
+      </div>
+      <div class="space-x-3">
+        <a href="{% url 'edit_menu_item' item.id %}" class="text-blue-500 hover:underline">Edit</a>
+        <a href="{% url 'delete_menu_item' item.id %}" class="text-red-500 hover:underline">Delete</a>
+      </div>
+    </li>
+
+  {% empty %}
+    <p>No menu items yet.</p>
+  {% endfor %}
+</div>
+{% endblock %}

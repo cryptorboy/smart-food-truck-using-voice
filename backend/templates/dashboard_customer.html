@@ -23,8 +23,8 @@
       <p id="voice-said" class="hidden text-blue-600 text-sm mt-2"></p>
       <p id="voice-feedback" class="hidden text-green-600 text-sm mt-1"></p>
 
+    </form>
     <button onclick="detectLocation()" class="mb-4 bg-green-600 text-white px-4 py-2 rounded hover:bg-green-700">📍 Use My Current Location</button>
-  </form>
     {% if not trucks and user_lat %}
     <p class="text-center text-gray-500 mt-4">😕 No food trucks found within 5 km of your location.</p>
     {% endif %}
@@ -33,12 +33,17 @@
       <div id="map" class="h-96 w-full rounded border"></div>
 
       <h2 class="mt-6 text-xl font-semibold">Food Trucks Near You:</h2>
-      <ul class="mt-2 space-y-2">
+     <ul class="mt-2 space-y-2">
         {% for truck in trucks %}
-        <li class="border p-3 rounded bg-gray-50">
-          <strong>{{ truck.name }}</strong> – {{ truck.distance }} km away
-          <p class="text-sm text-gray-600">{{ truck.description }}</p>
-        </li>
+          <li class="border p-3 rounded bg-gray-50">
+            <strong>{{ truck.name }}</strong> – {{ truck.distance }} km away
+            <p class="text-sm text-gray-600">{{ truck.description }}</p>
+
+            <!-- 👇 Link to View Menu -->
+            <a href="{% url 'view_menu' truck_id=truck.id %}" class="text-blue-600 hover:underline mt-1 inline-block">
+              🍽️ View Menu
+            </a>
+          </li>
         {% endfor %}
       </ul>
       {% endif %}
@@ -65,9 +70,9 @@
     // ✅ Show user location if available
     if (userLat && userLng) {
       L.marker([userLat, userLng])
-        .addTo(map)
-        .bindPopup("🧍 You are here")
-        .openPopup();
+      .addTo(map)
+      .bindPopup("🧍 You are here")
+      .openPopup();
     }
 
     // ✅ Show all nearby food trucks
