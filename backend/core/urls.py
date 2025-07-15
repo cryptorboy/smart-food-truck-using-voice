@@ -28,4 +28,5 @@ urlpatterns = [
     path('orders/', views.view_orders, name='view_orders'),
     path('checkout/', views.checkout_view, name='checkout'),
     path('payment/success/', views.payment_success, name='payment_success'),
+    path('api/voice-command/', views.voice_command_handler, name='voice_command'),
 ]

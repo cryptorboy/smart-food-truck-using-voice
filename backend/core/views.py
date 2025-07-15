@@ -1,3 +1,17 @@
+import json
+from django.views.decorators.csrf import csrf_exempt
+from django.http import JsonResponse
+from core.models import CartItem, Order, OrderItem
+from foodtrucks.models import MenuItem
+
+import cohere
+from django.contrib.auth.decorators import login_required
+from django.utils.decorators import method_decorator
+from foodtrucks.models import FoodTruck
+from .models import CartItem, Order
+from django.contrib.auth.models import User
+
+# Set your Cohere API key in settings.py
 from django.conf import settings
 import razorpay
 from django.shortcuts import render, redirect, get_object_or_404
@@ -7,7 +21,6 @@ from django.shortcuts import render, get_object_or_404
 from foodtrucks.models import FoodTruck, MenuItem
 from django.contrib import messages
 from .models import CartItem, Order, OrderItem
-from django.views.decorators.csrf import csrf_exempt
 
 @login_required
 def add_to_cart(request, item_id):
@@ -194,3 +207,35 @@ def payment_success(request):
         order.save()
         messages.success(request, "Payment successful and order placed.")
     return redirect('view_orders')
+
+
+
+# core/views.py
+from django.views.decorators.csrf import csrf_exempt
+from django.http import JsonResponse
+import json
+
+@csrf_exempt
+def voice_command_handler(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            command = data.get('command', '').lower()
+
+            if 'cart' in command:
+                return JsonResponse({'redirect_url': '/core/cart/'})
+            elif 'order' in command:
+                return JsonResponse({'redirect_url': '/core/orders/'})
+            elif 'menu' in command:
+                return JsonResponse({'redirect_url': '/core/menu/'})
+            elif 'food trucks' in command or 'nearby' in command:
+                return JsonResponse({'redirect_url': '/dashboard/customer/'})
+            elif 'logout' in command:
+                return JsonResponse({'redirect_url': '/logout/'})
+            else:
+                return JsonResponse({'message': 'Sorry, I did not understand that.'})
+        except json.JSONDecodeError:
+            return JsonResponse({'error': 'Invalid JSON'}, status=400)
+
+    return JsonResponse({'error': 'Invalid request method'}, status=405)
+

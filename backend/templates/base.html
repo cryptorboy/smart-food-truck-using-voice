@@ -1,10 +1,17 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <title>{% block title %}GrubGo{% endblock %}</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="{% static 'js/voice_controller.js' %}"></script>
 </head>
 <body class="bg-gray-100 p-6">
+  <button onclick="startVoiceCommand()" class="bg-yellow-500 text-white px-4 py-2 rounded">
+  🎤 Voice
+  </button>
+  <p id="voice-said" class="text-blue-700 text-sm mt-2"></p>
+  <p id="voice-status" class="text-green-600 text-sm"></p>
   {% block content %}{% endblock %}
 </body>
 </html>

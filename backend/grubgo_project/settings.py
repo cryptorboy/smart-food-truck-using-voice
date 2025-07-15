@@ -25,8 +25,11 @@ SECRET_KEY = 'django-insecure-js#c1#q88k1w4vfpujcdasj78+0)^f6c644ditf!ox-4=-8t^(
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['127.0.0.1',"10.249.23.160"]
+ALLOWED_HOSTS = ['127.0.0.1','15cc9b74e3eb.ngrok-free.app',"10.249.23.160",'localhost']
 
+CSRF_TRUSTED_ORIGINS = [
+    "https://15cc9b74e3eb.ngrok-free.app",
+]
 
 # Application definition
 
@@ -133,3 +136,5 @@ MEDIA_ROOT = os.path.join(BASE_DIR, 'media')
 
 RAZORPAY_KEY_ID = 'your_key_id'
 RAZORPAY_KEY_SECRET = 'your_key_secret'
+
+COHERE_API_KEY = "e6etSYPGUV4mzYW0e7ts2sC00Rf6OmkOVvok827E"

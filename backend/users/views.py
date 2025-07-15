@@ -139,7 +139,7 @@ def customer_dashboard(request):
         if user_lat and user_lng:
             request.session['customer_lat'] = user_lat
             request.session['customer_lng'] = user_lng
-            request.session['location_name'] = location_name or ""
+            # request.session['location_name'] = location_name or ""
             for truck in FoodTruck.objects.all():
                 distance = haversine_distance(user_lat, user_lng, truck.latitude, truck.longitude)
                 if distance <= 5:
