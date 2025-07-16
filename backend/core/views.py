@@ -134,6 +134,8 @@ def view_orders(request):
 
 
 
+from users.models import Profile  # if profile is in users app
+
 @login_required
 def checkout_view(request):
     cart_items = CartItem.objects.filter(user=request.user)
@@ -145,12 +147,14 @@ def checkout_view(request):
 
     if request.method == 'POST':
         payment_method = request.POST.get('payment_method')
+        address = request.POST.get('address')
 
-        # Create order instance
         food_truck = cart_items.first().menu_item.food_truck
         customer_lat = request.session.get('customer_lat')
         customer_lng = request.session.get('customer_lng')
         location_label = request.session.get('location_name', '')
+
+        # Save to Order
         order = Order.objects.create(
             customer=request.user,
             customer_lat=customer_lat,
@@ -159,7 +163,7 @@ def checkout_view(request):
             food_truck=food_truck,
             total_amount=total,
             payment_method=payment_method,
-            is_paid=(payment_method == 'COD')
+            is_paid=(payment_method == 'COD'),
         )
 
         for item in cart_items:
@@ -172,11 +176,16 @@ def checkout_view(request):
 
         cart_items.delete()
 
+        # Save default address to profile
+        if hasattr(request.user, 'profile'):
+            request.user.profile.default_address = address
+            request.user.profile.save()
+
         if payment_method == 'COD':
             messages.success(request, "Order placed with Cash on Delivery.")
             return redirect('view_orders')
 
-        # If online, create Razorpay order
+        # Razorpay order
         client = razorpay.Client(auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET))
         razorpay_order = client.order.create({
             'amount': int(total * 100),
@@ -196,7 +205,12 @@ def checkout_view(request):
         }
         return render(request, 'core/online_payment.html', context)
 
-    return render(request, 'core/checkout.html', {'cart_items': cart_items, 'total': total})
+    return render(request, 'core/checkout.html', {
+        'cart_items': cart_items,
+        'total': total,
+        'default_address': request.user.profile.default_address if hasattr(request.user, 'profile') else ''
+    })
+
 
 @csrf_exempt
 def payment_success(request):
@@ -210,7 +224,7 @@ def payment_success(request):
 
 
 
-# core/views.py
+
 from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 import json

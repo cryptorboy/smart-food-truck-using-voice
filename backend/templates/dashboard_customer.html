@@ -52,7 +52,10 @@
       <p class="text-red-600 mt-4">{{ message }}</p>
       {% endfor %}
   </div>
-
+  <div class="flex items-center space-x-2">
+    <span class="text-xl">🗺️</span>
+    <a href="{% url 'view_orders' %}" class="underline hover:text-blue-700">Track Orders</a>
+  </div>
   {% if trucks %}
   <script>
     const userLat = {{ user_lat|default:"null" }};

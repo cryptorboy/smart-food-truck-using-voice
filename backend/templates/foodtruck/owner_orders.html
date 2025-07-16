@@ -13,6 +13,9 @@
             <div class="mb-4 p-3 border rounded bg-white">
               <div class="text-sm font-bold mb-1">#{{ order.id }} - {{ order.customer.username }}</div>
               <div class="text-xs text-gray-500 mb-1">{{ order.created_at|date:"M d, h:i A" }}</div>
+              <div class="text-xs text-gray-500 mb-1">Location: {{ order.location_label }}</div>
+
+              <!-- <p>Customer Location: {{ order.location_label }}</p> -->
               <ul class="text-xs mb-2">
                 {% for item in order.items.all %}
                   <li>{{ item.menu_item.name }} × {{ item.quantity }}</li>
@@ -29,14 +32,47 @@
                 <button type="submit" class="bg-blue-600 text-white text-xs py-1 rounded hover:bg-blue-700">
                   Update
                 </button>
+                <div id="map-{{ order.id }}" class="mt-4 h-56 rounded border"></div>
               </form>
             </div>
           {% endfor %}
         {% else %}
           <p class="text-sm text-gray-400 text-center">No orders</p>
-        {% endif %}
+          {% endif %}
+        </div>
+        
+        {% endfor %}
       </div>
-    {% endfor %}
-  </div>
-</div>
-{% endblock %}
+    </div>
+    <script>
+      {% for status, orders in grouped_orders.items %}
+        {% for order in orders %}
+          {% if order.customer_lat and order.customer_lng and order.food_truck.latitude and order.food_truck.longitude %}
+            const map{{ order.id }} = L.map('map-{{ order.id }}').setView(
+              [{{ order.customer_lat }}, {{ order.customer_lng }}], 13
+            );
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map{{ order.id }});
+    
+            // Customer marker
+            L.marker([{{ order.customer_lat }}, {{ order.customer_lng }}])
+              .addTo(map{{ order.id }})
+              .bindPopup("📍 Customer Location")
+              .openPopup();
+    
+            // Food truck marker
+            L.marker([{{ order.food_truck.latitude }}, {{ order.food_truck.longitude }}])
+              .addTo(map{{ order.id }})
+              .bindPopup("🚚 Food Truck: {{ order.food_truck.name }}");
+    
+            // Draw line between customer and truck
+            L.polyline([
+              [{{ order.customer_lat }}, {{ order.customer_lng }}],
+              [{{ order.food_truck.latitude }}, {{ order.food_truck.longitude }}]
+            ], { color: 'blue' }).addTo(map{{ order.id }});
+          {% endif %}
+        {% endfor %}
+      {% endfor %}
+    </script>
+    {% endblock %}
