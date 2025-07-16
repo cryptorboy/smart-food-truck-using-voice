@@ -13,6 +13,7 @@ from .models import UserProfile
 from django.contrib import messages
 from core.utils import get_lat_lng_from_location, haversine_distance
 from foodtrucks.models import FoodTruck,MenuItem
+from core.models import Order
 
 load_dotenv()
 
@@ -112,12 +113,26 @@ def owner_dashboard(request):
             messages.success(request, "Food truck registered.")
 
         return redirect('owner_dashboard')
+# 🟦 Order Status Counts
+    order_counts = {
+        'pending': 0,
+        'preparing': 0,
+        'out_for_delivery': 0,
+        'completed': 0,
+    }
+
+    if truck:
+        orders = Order.objects.filter(food_truck=truck)
+        for status in order_counts:
+            order_counts[status] = orders.filter(status=status).count()
 
     menu_items = MenuItem.objects.filter(food_truck=truck) if truck else []
     return render(request, 'owner_dashboard.html', {
         'truck': truck,
-        'menu_items': menu_items
+        'menu_items': menu_items,
+        'order_counts': order_counts
     })
+
 def customer_dashboard(request):
     trucks = []
     user_lat = user_lng = None
