@@ -3,13 +3,15 @@ from django.views.decorators.csrf import csrf_exempt
 from django.http import JsonResponse
 from core.models import CartItem, Order, OrderItem
 from foodtrucks.models import MenuItem
-
+import re
+import requests
 import cohere
 from django.contrib.auth.decorators import login_required
 from django.utils.decorators import method_decorator
 from foodtrucks.models import FoodTruck
 from .models import CartItem, Order
 from django.contrib.auth.models import User
+from .utils import haversine_distance,get_lat_lng_from_location,extract_intent
 
 # Set your Cohere API key in settings.py
 from django.conf import settings
@@ -26,15 +28,20 @@ from .models import CartItem, Order, OrderItem
 def add_to_cart(request, item_id):
     item = get_object_or_404(MenuItem, id=item_id)
 
+    # Get quantity from POST
+    quantity = int(request.POST.get('quantity', 1))
+
     cart_item, created = CartItem.objects.get_or_create(
         user=request.user,
-        menu_item=item  
+        menu_item=item
     )
     if not created:
-        cart_item.quantity += 1
-    cart_item.save()
+        cart_item.quantity += quantity
+    else:
+        cart_item.quantity = quantity
 
-    return redirect('view_cart')
+    cart_item.save()
+    return redirect('view_cart')  # or 'view_menu' if needed
 
 @login_required
 def view_cart(request):
@@ -50,6 +57,19 @@ def remove_cart_item(request, item_id):
     item = get_object_or_404(CartItem, id=item_id, user=request.user)
     item.delete()
     return redirect('view_cart')
+
+@login_required
+def update_cart_item(request, item_id):
+    item = get_object_or_404(CartItem, id=item_id, user=request.user)
+    if request.method == 'POST':
+        new_quantity = int(request.POST.get('quantity', 1))
+        if new_quantity > 0:
+            item.quantity = new_quantity
+            item.save()
+        else:
+            item.delete()  # Remove item if quantity is 0
+    return redirect('view_cart')
+
 @login_required
 def view_menu(request, truck_id):
     truck = get_object_or_404(FoodTruck, id=truck_id)
@@ -107,7 +127,6 @@ def place_order(request):
     messages.success(request, "Order placed!")
     return redirect('view_orders')
 
-
 @login_required
 def view_orders(request):
     orders = Order.objects.filter(customer=request.user).order_by('-created_at')
@@ -132,9 +151,6 @@ def view_orders(request):
         'orders': order_data
     })
 
-
-
-from users.models import Profile  # if profile is in users app
 
 @login_required
 def checkout_view(request):
@@ -211,7 +227,6 @@ def checkout_view(request):
         'default_address': request.user.profile.default_address if hasattr(request.user, 'profile') else ''
     })
 
-
 @csrf_exempt
 def payment_success(request):
     # For simplicity: mark latest unpaid online order as paid
@@ -222,34 +237,172 @@ def payment_success(request):
         messages.success(request, "Payment successful and order placed.")
     return redirect('view_orders')
 
-
-
-
-from django.views.decorators.csrf import csrf_exempt
-from django.http import JsonResponse
-import json
+co = cohere.Client(settings.COHERE_API_KEY)
 
 @csrf_exempt
-def voice_command_handler(request):
+
+def voice_command_view(request):
     if request.method == 'POST':
-        try:
-            data = json.loads(request.body)
-            command = data.get('command', '').lower()
+        data = json.loads(request.body)
+        command = data.get('command')
+        parsed = extract_intent(command)
 
-            if 'cart' in command:
-                return JsonResponse({'redirect_url': '/core/cart/'})
-            elif 'order' in command:
-                return JsonResponse({'redirect_url': '/core/orders/'})
-            elif 'menu' in command:
-                return JsonResponse({'redirect_url': '/core/menu/'})
-            elif 'food trucks' in command or 'nearby' in command:
-                return JsonResponse({'redirect_url': '/dashboard/customer/'})
-            elif 'logout' in command:
-                return JsonResponse({'redirect_url': '/logout/'})
-            else:
-                return JsonResponse({'message': 'Sorry, I did not understand that.'})
-        except json.JSONDecodeError:
-            return JsonResponse({'error': 'Invalid JSON'}, status=400)
+        intent = parsed.get('intent', 'unknown')
+        location = parsed.get('location')
+        truck_name = parsed.get('truck_name')
+        print(parsed)
+        items = parsed.get('items', [])  # This is now a list of items
 
-    return JsonResponse({'error': 'Invalid request method'}, status=405)
+        if intent == 'show_nearby_trucks' and location:
+            lat, lng = get_lat_lng_from_location(location)
+            if not lat:
+                return JsonResponse({'message': f"Couldn't find trucks near {location}."})
 
+            request.session['customer_lat'] = lat
+            request.session['customer_lng'] = lng
+
+            trucks = []
+            for truck in FoodTruck.objects.all():
+                dist = haversine_distance(lat, lng, truck.latitude, truck.longitude)
+                if dist <= 5:
+                    trucks.append({
+                        'id': truck.id,
+                        'name': truck.name,
+                        'distance': round(dist, 2),
+                    })
+
+            if not trucks:
+                return JsonResponse({'message': f"No food trucks found near {location}."})
+            return JsonResponse({'message': f"Showing trucks near {location}.", 'redirect_url': '/dashboard/customer/'})
+
+        elif intent == 'show_menu_by_name' and truck_name:
+            truck = FoodTruck.objects.filter(name__iexact=truck_name).first()
+            if not truck:
+                return JsonResponse({'message': f"No food truck found with name {truck_name}."})
+            return JsonResponse({'message': f"Showing menu for {truck.name}.", 'redirect_url': f'/core/menu/{truck.id}/'})
+
+        elif intent == 'add_to_cart' and items:
+            errors = []
+            for entry in items:
+                item_name = entry.get('name')
+                quantity = entry.get('quantity', 1)
+
+                menu_item = MenuItem.objects.filter(name__icontains=item_name).first()
+                if not menu_item:
+                    errors.append(item_name)
+                    continue
+
+                cart_item, created = CartItem.objects.get_or_create(user=request.user, menu_item=menu_item)
+                if not created:
+                    cart_item.quantity += quantity
+                else:
+                    cart_item.quantity = quantity
+                cart_item.save()
+
+            if errors:
+                return JsonResponse({'message': f"Some items not found: {', '.join(errors)}."})
+            return JsonResponse({'message': "Here is your cart.", 'redirect_url': '/core/cart/'})
+            return JsonResponse({'message': "Items added to your cart."})
+
+
+        elif intent == 'remove_from_cart' and items:
+            errors = []
+            for entry in items:
+                item_name = entry.get('name')
+                menu_item = MenuItem.objects.filter(name__icontains=item_name).first()
+                if menu_item:
+                    CartItem.objects.filter(user=request.user, menu_item=menu_item).delete()
+                else:
+                    errors.append(item_name)
+
+            if errors:
+                return JsonResponse({'message': f"Some items not found in cart: {', '.join(errors)}."})
+            return JsonResponse({'message': "Here is your cart.", 'redirect_url': '/core/cart/'})
+            return JsonResponse({'message': "Items removed from your cart."})
+        
+        elif intent == 'decrease_cart_quantity' and items:
+            messages = []
+            for entry in items:
+                item_name = entry.get('name')
+                quantity = entry.get('quantity', 1)
+
+                menu_item = MenuItem.objects.filter(name__icontains=item_name).first()
+                if not menu_item:
+                    messages.append(f"No item named {item_name} found.")
+                    continue
+
+                cart_item = CartItem.objects.filter(user=request.user, menu_item=menu_item).first()
+                if not cart_item:
+                    messages.append(f"{item_name} not found in your cart.")
+                    continue
+
+                if cart_item.quantity <= quantity:
+                    cart_item.delete()
+                    messages.append(f"Removed all {item_name}(s) from your cart.")
+                    return JsonResponse({'message': "Here is your cart.", 'redirect_url': '/core/cart/'})
+                else:
+                    cart_item.quantity -= quantity
+                    cart_item.save()
+                    messages.append(f"Decreased {item_name} quantity by {quantity}.")
+                    return JsonResponse({'message': "Here is your cart.", 'redirect_url': '/core/cart/'})
+
+            return JsonResponse({'message': " ".join(messages)})
+
+
+
+        elif intent == 'update_cart' and items:
+            errors = []
+            for entry in items:
+                item_name = entry.get('name')
+                quantity = entry.get('quantity', 1)
+                menu_item = MenuItem.objects.filter(name__icontains=item_name).first()
+                if not menu_item:
+                    errors.append(item_name)
+                    continue
+
+                cart_item = CartItem.objects.filter(user=request.user, menu_item=menu_item).first()
+                if cart_item:
+                    cart_item.quantity = quantity
+                    cart_item.save()
+                    return JsonResponse({'message': "Here is your cart.", 'redirect_url': '/core/cart/'})
+                else:
+                    errors.append(item_name)
+
+            if errors:
+                return JsonResponse({'message': f"Some items not found in cart: {', '.join(errors)}."})
+            return JsonResponse({'message': "Cart updated successfully."})
+
+        elif intent == 'view_cart':
+            return JsonResponse({'message': "Here is your cart.", 'redirect_url': '/core/cart/'})
+
+        
+        elif intent == 'checkout_cart':
+            payment_method = parsed.get('payment_method')
+            print(payment_method)
+            cart_items = CartItem.objects.filter(user=request.user)
+            total = sum(item.total_price() for item in cart_items)
+
+            if not cart_items.exists():
+                return JsonResponse({'message': 'Your cart is empty.'})
+
+            # If payment method is included, place the order directly
+            if payment_method:
+                order = Order.objects.create(
+                    customer=request.user,
+                    status='Placed',
+                    payment_method=payment_method,
+                    total_amount=total
+                )
+                for item in cart_items:
+                    OrderItem.objects.create(
+                        order=order,
+                        item=item.item,
+                        quantity=item.quantity
+                    )
+                cart_items.delete()
+                return JsonResponse({'message': f"Order placed with {payment_method}.", 'redirect_url': '/core/order-tracking/'})
+
+        return JsonResponse({'message': "Here is your cart.", 'redirect_url': '/core/checkout/'})
+
+
+    return JsonResponse({'message': "Invalid request."})

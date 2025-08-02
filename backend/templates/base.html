@@ -1,19 +1,24 @@
+<!-- templates/base.html -->
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <title>{% block title %}GrubGo{% endblock %}</title>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="{% static 'js/voice_controller.js' %}"></script>
+  <meta name="csrf-token" content="{{ csrf_token }}">
 </head>
 <body class="bg-gray-100 p-6">
-  <button onclick="startVoiceCommand()" class="bg-yellow-500 text-white px-4 py-2 rounded">
-  🎤 Voice
-  </button>
-  <p id="voice-said" class="text-blue-700 text-sm mt-2"></p>
-  <p id="voice-status" class="text-green-600 text-sm"></p>
+
+  
   {% block content %}{% endblock %}
+    <div id="voice-container" class="fixed bottom-20 right-6 z-50 flex flex-col items-end space-y-2">
+      <div id="voice-text" class="hidden bg-gray-800 text-white px-4 py-2 rounded-lg shadow-md text-sm max-w-xs text-right"></div>
+      <!-- <button id="voiceBtn" class="bg-blue-600 text-white p-4 rounded-full shadow-lg hover:bg-blue-700 text-xl">
+        🎤
+      </button> -->
+    </div>
+    <script src="{% static 'js/voice_controller.js' %}"></script>
 </body>
 </html>

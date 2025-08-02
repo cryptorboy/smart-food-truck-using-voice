@@ -5,7 +5,7 @@ from foodtrucks.models import MenuItem, FoodTruck
 class CartItem(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE)
     menu_item = models.ForeignKey(MenuItem, on_delete=models.CASCADE)
-    quantity = models.PositiveIntegerField(default=1)
+    quantity = models.PositiveIntegerField(default=0)
 
     def total_price(self):
         return self.quantity * self.menu_item.price

@@ -1,24 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <title>Nearby Food Trucks</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-</head>
-<body class="bg-gray-100 p-6">
   <div class="max-w-4xl mx-auto bg-white p-6 rounded-xl shadow-md">
     <h1 class="text-2xl font-bold mb-4">Find Nearby Food Trucks</h1>
-    <script src="{% static 'js/voice_location.js' %}"></script>
     <!-- Location Form -->
     <form method="POST" id="location-form" class="flex gap-2 mb-4">
       {% csrf_token %}
       <input type="hidden" id="lat" name="latitude">
       <input type="hidden" id="lng" name="longitude">
       <input name="location_name" id="location_name" placeholder="Or enter your location" class="flex-1 p-2 border rounded">
-      <button type="button" onclick="startVoiceSearch()" title="Search by voice"
-      class="bg-yellow-500 text-white px-4 py-2 rounded hover:bg-yellow-600">🎙️</button>
       <button class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Search</button>
       <p id="voice-said" class="hidden text-blue-600 text-sm mt-2"></p>
       <p id="voice-feedback" class="hidden text-green-600 text-sm mt-1"></p>
@@ -113,5 +103,5 @@
     userIcon.bindPopup("🧍 You are here").openPopup();
   }
   </script>
-</body>
-</html>
+
+{% endblock %}

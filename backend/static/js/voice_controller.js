@@ -1,72 +1,78 @@
-let recognition;
-let listening = false;
+document.addEventListener('DOMContentLoaded', function () {
+  const voiceText = document.getElementById('voice-text');
 
-function initVoice() {
-  if (!('webkitSpeechRecognition' in window)) {
-    alert("Voice recognition not supported.");
-    return;
+  // Create mic button
+  const button = document.createElement('button');
+  button.id = 'voiceBtn';
+  button.innerHTML = '🎤';
+  button.className = 'fixed bottom-6 right-6 bg-blue-600 text-white p-4 rounded-full shadow-lg z-50 hover:bg-blue-700';
+  document.body.appendChild(button);
+
+  // Setup speech recognition
+  const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  recognition.lang = 'en-IN';
+  recognition.interimResults = false;
+  recognition.maxAlternatives = 1;
+
+  // Show voice message
+  function showVoiceText(message) {
+    voiceText.textContent = message;
+    voiceText.classList.remove('hidden');
+
+    setTimeout(() => {
+      voiceText.classList.add('hidden');
+    }, 40000);
   }
 
-  recognition = new webkitSpeechRecognition();
-  recognition.lang = "en-IN";
-  recognition.continuous = false;
-  recognition.interimResults = false;
+  // Start listening
+  button.addEventListener('click', () => {
+    showVoiceText("Listening...");
+    recognition.start();
+  });
 
-  recognition.onstart = () => {
-    listening = true;
-    document.getElementById("voice-status").innerText = "🎤 Listening...";
-  };
+ recognition.onresult = async (event) => {
+  const command = event.results[0][0].transcript;
+  console.log('Voice command:', command);
+  showVoiceText(`Heard: "${command}"`);
 
-  recognition.onerror = (event) => {
-    console.error("Voice error:", event.error);
-    alert("Voice recognition error: " + event.error);
-  };
+  // Get current location first
+  if (navigator.geolocation) {
+    navigator.geolocation.getCurrentPosition(async (position) => {
+      const latitude = position.coords.latitude;
+      const longitude = position.coords.longitude;
 
-  recognition.onend = () => {
-    listening = false;
-    document.getElementById("voice-status").innerText = "";
-  };
+      const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
 
-  recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
-    document.getElementById("voice-said").innerText = "You said: " + transcript;
-    sendVoiceCommand(transcript);
-  };
-}
+      try {
+        const response = await fetch('/core/api/voice-command/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken || '',
+          },
+          body: JSON.stringify({
+            command,
+            latitude,
+            longitude
+          })
+        });
 
-function startVoiceCommand() {
-  if (!recognition) initVoice();
-  recognition.start();
-}
+        const data = await response.json();
 
-function sendVoiceCommand(text) {
-  fetch("/core/api/voice-command/", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "X-CSRFToken": getCSRFToken()
-    },
-    body: JSON.stringify({ command: text })
-  })
-    .then(response => response.json())
-    .then(data => {
-      console.log("Voice response:", data);
-      if (data.reload) {
-        window.location.reload();
-      } else if (data.redirect_url) {
-        window.location.href = data.redirect_url;
-      } else if (data.message) {
-        alert(data.message);
+        if (data.redirect_url) {
+          window.location.href = data.redirect_url;
+        } else if (data.message) {
+          alert(data.message);
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Sorry, something went wrong.');
       }
-    })
-    .catch(err => {
-      console.error("Voice command error:", err);
+    }, () => {
+      alert("Location access denied.");
     });
-}
-
-function getCSRFToken() {
-  return document.cookie
-    .split("; ")
-    .find(row => row.startsWith("csrftoken="))
-    ?.split("=")[1];
-}
+  } else {
+    alert("Geolocation is not supported by your browser.");
+  }
+};
+});

@@ -137,44 +137,66 @@ def customer_dashboard(request):
     trucks = []
     user_lat = user_lng = None
 
-    if request.method == 'POST':
-        # If lat/lng provided (via browser location)
+    # Voice-triggered coordinates via GET
+    if request.GET.get('lat') and request.GET.get('lng'):
+        try:
+            user_lat = float(request.GET.get('lat'))
+            user_lng = float(request.GET.get('lng'))
+
+            request.session['customer_lat'] = user_lat
+            request.session['customer_lng'] = user_lng
+        except:
+            messages.error(request, "Invalid coordinates in request.")
+    
+    # Manual location input via POST
+    elif request.method == 'POST':
         if request.POST.get('latitude') and request.POST.get('longitude'):
             try:
                 user_lat = float(request.POST.get('latitude'))
                 user_lng = float(request.POST.get('longitude'))
+
+                request.session['customer_lat'] = user_lat
+                request.session['customer_lng'] = user_lng
+
             except:
                 messages.error(request, "Invalid coordinates received.")
-        elif request.POST.get('location_name'):  # Fallback to location name
+        elif request.POST.get('location_name'):
             location_name = request.POST.get('location_name')
+            request.session['location_name'] = location_name
             user_lat, user_lng = get_lat_lng_from_location(location_name)
-            if not user_lat:
+
+
+            if user_lat:
+                request.session['customer_lat'] = user_lat
+                request.session['customer_lng'] = user_lng
+            else:
                 messages.error(request, "Could not find that location.")
 
-        if user_lat and user_lng:
-            request.session['customer_lat'] = user_lat
-            request.session['customer_lng'] = user_lng
-            request.session['location_name'] = location_name
-            for truck in FoodTruck.objects.all():
-                distance = haversine_distance(user_lat, user_lng, truck.latitude, truck.longitude)
-                if distance <= 5:
-                    trucks.append({
-                        'id': truck.id,
-                        'name': truck.name,
-                        'description': truck.description,
-                        'lat': truck.latitude,
-                        'lng': truck.longitude,
-                        'distance': round(distance, 2)
-                    })
-            trucks.sort(key=lambda t: t['distance'])
-            print(trucks)
+    # Use session fallback if needed
+    if not user_lat or not user_lng:
+        user_lat = request.session.get('customer_lat')
+        user_lng = request.session.get('customer_lng')
+        
+    if user_lat and user_lng:
+        for truck in FoodTruck.objects.all():
+            distance = haversine_distance(user_lat, user_lng, truck.latitude, truck.longitude)
+            if distance <= 5:
+                trucks.append({
+                    'id': truck.id,
+                    'name': truck.name,
+                    'description': truck.description,
+                    'lat': truck.latitude,
+                    'lng': truck.longitude,
+                    'distance': round(distance, 2)
+                })
+        trucks.sort(key=lambda t: t['distance'])
+
     return render(request, 'dashboard_customer.html', {
         'trucks': trucks,
         'user_lat': user_lat,
         'user_lng': user_lng,
-
+        'location_name': request.session.get('location_name', '')
     })
-
 
 
 

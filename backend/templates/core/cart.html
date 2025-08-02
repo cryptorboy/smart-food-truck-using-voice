@@ -6,26 +6,28 @@
   <h2 class="text-2xl font-bold mb-4">🛒 Your Cart</h2>
 
   {% if cart_items %}
-    <ul class="space-y-3">
-      {% for item in cart_items %}
-        <li class="border p-3 rounded flex justify-between items-center">
-          <div>
-            <strong>{{ item.menu_item.name }}</strong><br>
-            ₹{{ item.menu_item.price }} × {{ item.quantity }} = ₹{{ item.total_price }}
-          </div>
-          <a href="{% url 'remove_cart_item' item.id %}" class="text-red-500">❌ Remove</a>
-        </li>
-      {% endfor %}
-    </ul>
+    {% for item in cart_items %}
+      <div class="flex items-center justify-between border p-4">
+        <div>
+          <strong>{{ item.menu_item.name }}</strong><br>
+          ₹{{ item.menu_item.price }} x {{ item.quantity }} = ₹{{ item.total_price }}
+        </div>
+        <div class="flex items-center">
+          <form action="{% url 'update_cart_item' item.id %}" method="post" class="mr-2">
+            {% csrf_token %}
+            <input type="number" name="quantity" value="{{ item.quantity }}" min="1" class="w-16 text-center border rounded">
+            <button type="submit" class="bg-blue-500 text-white px-2 py-1 rounded">Update</button>
+          </form>
+          <a href="{% url 'remove_cart_item' item.id %}" class="bg-red-500 text-white px-2 py-1 rounded">Remove</a>
+        </div>
+      </div>
+    {% endfor %}
 
-    <div class="mt-4 text-right font-semibold text-lg">
-      Total: ₹{{ total }}
+    <div class="mt-4 text-right">
+      <h3 class="text-lg font-semibold">Total: ₹{{ total }}</h3>
+      <a href="{% url 'checkout' %}" class="bg-green-500 text-white px-4 py-2 rounded mt-2 inline-block">Checkout</a>
     </div>
 
-    <!-- Checkout Button -->
-    <div class="mt-6 text-right">
-      <a href="{% url 'checkout' %}" class="bg-blue-600 text-white px-4 py-2 rounded hover:bg-blue-700">Proceed to Checkout</a>
-    </div>
   {% else %}
     <p>Your cart is empty.</p>
   {% endif %}
