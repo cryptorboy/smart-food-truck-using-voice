@@ -1,24 +1,23 @@
 <!-- templates/base.html -->
 {% load static %}
 <!DOCTYPE html>
-<html lang="en">
-<head>
-  <title>{% block title %}GrubGo{% endblock %}</title>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <meta name="csrf-token" content="{{ csrf_token }}">
+<html>
+  <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta charset="utf-8" />
+    <title>GrubGo - Food Truck Finder</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <meta name="csrf-token" content="{{ csrf_token }}">
 </head>
 <body class="bg-gray-100 p-6">
-
-  
   {% block content %}{% endblock %}
-    <div id="voice-container" class="fixed bottom-20 right-6 z-50 flex flex-col items-end space-y-2">
+    <!-- <div id="voice-container" class="fixed bottom-20 right-6 z-50 flex flex-col items-end space-y-2">
       <div id="voice-text" class="hidden bg-gray-800 text-white px-4 py-2 rounded-lg shadow-md text-sm max-w-xs text-right"></div>
       <!-- <button id="voiceBtn" class="bg-blue-600 text-white p-4 rounded-full shadow-lg hover:bg-blue-700 text-xl">
         🎤
       </button> -->
-    </div>
-    <script src="{% static 'js/voice_controller.js' %}"></script>
+    <!-- </div> -->
+    <!-- <script src="{% static 'js/voice_controller.js' %}"></script> -->
 </body>
-</html>
+<html lang="en">
+

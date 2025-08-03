@@ -25,5 +25,7 @@ urlpatterns = [
     path('dashboard/customer/', views.customer_dashboard, name='dashboard_customer'),
     path('dashboard/owner/', views.owner_dashboard, name='owner_dashboard'),
     path('api/voice-location/', views.parse_voice_location, name='parse_voice_location'),
-
+    path('about/', views.about_view, name='about'),
+    path('how-it-works/', views.how_it_works_view, name='how_it_works'),
+    path('contact/', views.contact_view, name='contact'),
 ]

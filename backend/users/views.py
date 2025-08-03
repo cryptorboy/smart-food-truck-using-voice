@@ -14,6 +14,7 @@ from django.contrib import messages
 from core.utils import get_lat_lng_from_location, haversine_distance
 from foodtrucks.models import FoodTruck,MenuItem
 from core.models import Order
+from .models import Contact
 
 load_dotenv()
 
@@ -198,9 +199,24 @@ def customer_dashboard(request):
         'location_name': request.session.get('location_name', '')
     })
 
+def about_view(request):
+    return render(request, 'about.html')
 
+def how_it_works_view(request):
+    return render(request, 'how_it_works.html')
 
+def contact_view(request):
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        email = request.POST.get('email')
+        message = request.POST.get('message')
 
+        # Save to database
+        Contact.objects.create(name=name, email=email, message=message)
+
+        return render(request, 'contact.html', {'success': True})
+
+    return render(request, 'contact.html')
 co = cohere.Client(os.getenv("COHERE_API_KEY"))
 
 @csrf_exempt
