@@ -1,32 +1,47 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <title>Register - GrubGo</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{% static 'css/register.css' %}">
 </head>
-<body class="bg-gray-100 flex items-center justify-center h-screen">
-  <form method="POST" class="bg-white p-8 rounded-xl shadow-md w-96 space-y-4">
-  {% csrf_token %}
-  <h2 class="text-2xl font-semibold text-center">Register</h2>
+<body>
+  <div class="header">
+      <img src="{% static 'images/logo.png' %}" alt="GrubGo Logo" class="logo">
+  </div>
+  <!-- Register Page -->
+  <div class="container">
 
-  {% for message in messages %}
-    <p class="text-red-600 text-sm">{{ message }}</p>
-  {% endfor %}
+    <form method="POST" class="form-card">
+      {% csrf_token %}
+      <h2>Resister</h2>
+      <p class="subtext">Hey, Just a few quick things<br>to get started</p>
 
-  <input name="username" placeholder="Username" class="w-full p-2 border rounded-lg" required>
-  <input name="email" type="email" placeholder="Email" class="w-full p-2 border rounded-lg" required>
-  <input name="password" type="password" placeholder="Password" class="w-full p-2 border rounded-lg" required>
-  <input name="confirm_password" type="password" placeholder="Confirm Password" class="w-full p-2 border rounded-lg" required>
+      {% for message in messages %}
+        <p class="message">{{ message }}</p>
+      {% endfor %}
 
-  <select name="user_type" class="w-full p-2 border rounded-lg">
-    <option value="customer">Customer</option>
-    <option value="owner">Food Truck Owner</option>
-  </select>
+      <label for="user_type">Resister as</label>
+      <select name="user_type" required>
+        <option value="customer">Customer</option>
+        <option value="owner">Food Truck Owner</option>
+      </select>
 
-  <button type="submit" class="w-full bg-green-500 text-white p-2 rounded-lg hover:bg-green-600">Register</button>
+      <input name="username" placeholder="Full Name" required>
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="phone" type="text" placeholder="Phone Number" required>
+      <input name="password" type="password" placeholder="Password" required>
+      <input name="confirm_password" type="password" placeholder="Confirm Password" required>
+      <input name="address" placeholder="Address (Optional)">
 
-  <p class="text-sm text-center">Already have an account? <a href="{% url 'login' %}" class="text-blue-600">Login</a></p>
-</form>
+      <button type="submit">Next</button>
+
+      <p class="login-link">Already have an account? <a href="{% url 'login' %}">Login here</a></p>
+    </form>
+  </div>
 
 </body>
 </html>

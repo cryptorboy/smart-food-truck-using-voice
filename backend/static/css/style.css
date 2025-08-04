@@ -17,6 +17,7 @@ body {
 
 main {
   position: relative;
+  padding-top: 100px;
   z-index: 1;
   padding: 4rem;
   min-height: 100vh;
@@ -24,27 +25,23 @@ main {
   flex-direction: column;
   justify-content: center;
   color: #222;
-  transform: translateY(-100px);
   background-color: rgba(255, 255, 255, 0); /* transparent */
 }
 /* Header */
 header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 2rem 4rem;
-  z-index: 2;
-  position: relative;
-}
-
-.logo {
-  font-size: 2rem;
-  font-weight: 700;
-  color: #333;
-}
-
-.logo span {
-  color: #e74c3c;
+  z-index: 1000;
+  /* background-color: rgba(255, 255, 255, 0.85); or transparent if you want */
+  /* backdrop-filter: blur(8px); */
+  /* box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1); */
+  /* box-sizing: border-box;    */
 }
 
 nav a {

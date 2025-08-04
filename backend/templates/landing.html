@@ -1,16 +1,6 @@
-{% extends 'base.html' %}
+{% extends 'headers/landing_base.html' %}
 {% load static %}
 {% block content %}
-    <header>
-    <div class="logo">Grub<span>Go</span></div>
-    <nav>
-      <a href="{% url 'landing' %}">Home</a>
-      <a href="{% url 'about' %}">About</a>
-      <a href="{% url 'how_it_works' %}">How It Works</a>
-      <a href="{% url 'contact' %}">Contact</a>
-    </nav>
-  </header>
-
   <main>
     <div class="content">
       <h1>Find Your Favorite <br><span>Food Trucks Fast</span></h1>
