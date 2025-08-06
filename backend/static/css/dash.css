@@ -1,0 +1,429 @@
+/* Global Reset & Fonts */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+}
+
+body {
+  display: flex;
+  background-color: #ffe9da;
+  color: #000;
+}
+
+/* Sidebar */
+.nav-icon {
+  width: 26px;   
+  height: 26px;  
+  margin-right: 12px;
+  object-fit: contain;
+}
+.sidebar {
+  width: 240px;
+  background-color: #f5f5f5;
+  padding-top: 20px;
+  position: fixed;
+  height: 100vh;
+  left: 0;
+  top: 0;
+}
+
+.sidebar .logo {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.sidebar nav a {
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  margin: 6px 12px;
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+  font-size: 18px; /* bigger text */
+  border-radius: 12px;
+}
+
+.sidebar nav a.active {
+  background-color: #e6e6e6;
+}
+
+.sidebar nav a:hover {
+  background-color: #ddd;
+}
+
+.sidebar nav a i {
+  margin-right: 12px;
+  font-size: 18px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+
+.menu-item img.nav-icon {
+  width: 30px;
+  height: 30px;
+  margin-right: 10px;
+}
+
+/* Active state only on inner container */
+.sidebar nav a.active .menu-item {
+  background-color: #e6e6e6;
+}
+
+/* Main Layout */
+main {
+  margin-left: 240px;
+  width: calc(100% - 240px);
+}
+
+/* .card-icon {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+} */
+
+/* Top Navbar */
+.top-nav {
+  display: flex;
+  align-items: center;
+  background-color: #ffe9da;
+  padding: 16px 24px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* Center nav links */
+.top-nav .nav-links {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.top-nav .nav-links a {
+  text-decoration: none;
+  color: #000;
+  font-weight: 500;
+}
+
+.top-nav .nav-links a:hover {
+  text-decoration: underline;
+}
+
+/* Keep user info on right */
+.user-info {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.user-info span {
+  margin-right: 10px;
+}
+
+.user-info .user-icon {
+  background-color: #e0e0e0;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+/* Dashboard Grid */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    padding: 20px;
+    align-items: start;
+}
+/* Left Column: Nearby + Order History */
+.left-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Right Column: Active Orders + Notifications */
+.right-column {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+
+.dashboard-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 20px;
+    align-items: start;
+    margin-bottom: 0; /* remove extra space */
+}
+
+/* Card Styles */
+.card {
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+}
+
+.card h3 {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 12px;
+}
+
+/* Nearby Trucks Card */
+.nearby {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  margin-bottom: 0;
+}
+
+.nearby-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.nearby-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* center heading + button vertically */
+  gap: 15px; /* space between heading and button */
+  margin-left: 25px;
+
+}
+
+
+/* Active Orders */
+.active-orders .status {
+  background-color: #f08829;
+  color: white;
+  font-size: 12px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  margin-left: 8px;
+}
+
+.active-orders .order-name {
+  font-weight: 500;
+  margin: 6px 0;
+}
+
+.active-orders .truck-img {
+  width: 100%;
+  max-width: 300px;
+  height: 200px;
+  max-height: 200px;      /* fixed height */
+  object-fit: cover;   /* crop instead of stretching */
+  border-radius: 10px;
+  display: block;
+}
+
+.order-history .truck-img {
+  width: 100%;
+  max-width: 200px;
+  height: 200px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
+
+.scroll-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 32px;
+    height: 32px;
+    background-color: #f08829;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+}
+
+.scroll-btn:hover {
+    background-color: #d67520;
+}
+
+/* Position left/right buttons */
+.scroll-left {
+    left: -12px;
+}
+
+.scroll-right {
+    right: -12px;
+}
+
+/* Ensure container has relative positioning for buttons */
+.order-history {
+    position: relative;
+}
+/* Order History */
+/* .history-items {
+  display: flex;
+  gap: 14px;
+  } */
+  
+  /* .history-card {
+    flex: 1;
+    background-color: #fff4ec;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    }
+    
+    .history-card img {
+      max-width: 80px;
+      }
+      
+      .item-name {
+        font-weight: 600;
+        margin-top: 6px;
+        }
+        
+        .item-place {
+          font-size: 14px;
+          color: #555;
+          }
+          
+          .item-date {
+            font-size: 13px;
+            color: #777;
+            margin-top: 4px;
+            } */
+            
+            /* Notifications */
+.notifications p {
+  font-size: 14px;
+  margin-top: 8px;
+}
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+
+.order-history-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+
+.history-scroll {
+  display: flex;
+  gap: 14px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+  scroll-behavior: smooth; 
+}
+.history-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+
+
+/* Order cards */
+.history-card {
+  background-color: #fff4ec;
+  padding: 10px;
+  border-radius: 12px;
+  min-width: 160px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.truck-img {
+  width: 100%;
+  border-radius: 12px;
+  margin-bottom: 8px;
+}
+
+.truck-name {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.order-items {
+  font-size: 14px;
+  color: #555;
+}
+
+.order-total {
+  font-size: 15px;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.order-date {
+  font-size: 13px;
+  color: #777;
+  margin-top: 2px;
+}
+
+.view-btn {
+  display: inline-block;
+  background-color: #f08829;
+  color: white;
+  padding: 8px 14px;
+  border-radius: 20px;
+  font-size: 18px;
+  text-decoration: none;
+  font-weight: 500;
+  align-self: flex-start; /* keeps it left inside the column */
+}
+.view-btn:hover {
+  background-color: #f3b78a;
+}
+/* See More button */
+.see-more-btn {
+  width: 40px;
+  height: 40px;
+  background-color: #f08829;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+
+.view-more-btn {
+  display: inline-block;
+  font-size: 14px;
+  color: #f08829;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.view-more-btn:hover {
+  text-decoration: underline;
+}
+.see-more-btn:hover {
+  background-color: #d67520;
+}

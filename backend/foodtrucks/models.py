@@ -8,6 +8,7 @@ class FoodTruck(models.Model):
     location_name = models.CharField(max_length=100)
     latitude = models.FloatField()
     longitude = models.FloatField()
+    photo = models.ImageField(upload_to='foodtrucks/', blank=True, null=True)
 
     def __str__(self):
         return self.name

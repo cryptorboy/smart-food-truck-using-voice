@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load static %} <!-- Dashboard Content -->
+<section class="dashboard-grid">
+
+  <!-- LEFT COLUMN -->
+  <div class="left-column">
+      <div class="card nearby">
+          <div class="nearby-content">
+                <div class="nearby-left">
+                    <h2>Nearby Trucks</h2>
+                    <a href="{% url 'nearby_trucks' %}" class="view-btn">View Trucks</a>
+                </div>
+              <div class="map-icon">
+                  <img src="{% static 'icons/map-icon.png' %}" alt="Map Pin" class="card-icon">
+              </div>
+          </div>
+      </div>
+
+      <div class="card order-history">
+            <div class="order-history-header">
+                <h3>Order History</h3>
+                <a href="{% url 'view_orders' %}" class="view-more-btn">View More</a>
+            </div>
+
+            <!-- Left arrow -->
+            <button class="scroll-btn scroll-left" onclick="scrollHistory(-1)">&#8249;</button>
+
+            <!-- Orders container -->
+            <div class="history-scroll" id="historyScroll">
+                {% for order in past_orders %}
+                    <div class="history-card">
+                        <img src="{{ order.food_truck.photo.url }}" 
+                            alt="{{ order.food_truck.name }}" 
+                            class="truck-img">
+                        <p class="truck-name">{{ order.food_truck.name }}</p>
+                        <p class="order-items">
+                            {% for item in order.items.all %}
+                                {{ item.menu_item.name }}{% if not forloop.last %}, {% endif %}
+                            {% endfor %}
+                        </p>
+                        <p class="order-total">₹{{ order.total_amount }}</p>
+                        <p class="order-date">{{ order.created_at|date:"M d, Y" }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <!-- Right arrow -->
+            <button class="scroll-btn scroll-right" onclick="scrollHistory(1)">&#8250;</button>
+        </div>
+
+  </div>
+
+  <!-- RIGHT COLUMN -->
+  <div class="right-column">
+      <div class="card active-orders">
+          <h3>Active Orders 
+            {% if active_order %}
+                <span class="status">Arriving Soon</span>
+            {% endif %}
+          </h3>
+          {% if active_order %}
+              <img src="{{ active_order.food_truck.photo.url }}" alt="{{ active_order.food_truck.name }}" class="truck-img">
+              <p class="truck-name">{{ active_order.food_truck.name }}</p>
+              <p class="order-items">
+                  {% for item in active_order.items.all %}
+                      {{ item.menu_item.name }}{% if not forloop.last %}, {% endif %}
+                  {% endfor %}
+              </p>
+              <p class="order-total">₹{{ active_order.total_amount }}</p>
+              <p class="order-date">{{ active_order.created_at|date:"M d, Y" }}</p>
+          {% else %}
+              <p>No active orders</p>
+          {% endif %}
+      </div>
+
+      <div class="card notifications">
+          <h3>Notifications</h3>
+          <p>📍 On the way (Arrives in 7 mins)</p>
+      </div>
+  </div>
+
+</section>
+<script> 
+    function scrollHistory(direction) {
+        const container = document.getElementById("historyScroll");
+        const scrollAmount = 200; // pixels per click
+        container.scrollBy({
+            left: direction * scrollAmount,
+            behavior: "smooth"
+        });
+    }
+</script>
+
+
+{% endblock %}

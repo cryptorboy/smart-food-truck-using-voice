@@ -74,7 +74,21 @@ def landing_page(request):
 
 @login_required
 def customer_dashboard(request):
-    return render(request, 'dashboard_customer.html')
+    orders = Order.objects.filter(customer=request.user).order_by('-created_at')
+
+    # Get first active order
+    active_order = orders.filter(status__in=['pending', 'preparing', 'on_the_way']).first()
+
+    # Get recent delivered orders for history
+    past_orders = orders.filter(status='completed')[:5]  # limit for dashboard
+
+    context = {
+        'active_order': active_order,
+        'past_orders': past_orders,
+        'has_more_orders': orders.filter(status='completed').count() > 3
+    }
+    return render(request, 'new_customer_dash.html', context)
+    # return render(request, 'new_customer_dash.html')
 
 from core.utils import get_lat_lng_from_location
 from foodtrucks.models import FoodTruck
@@ -91,7 +105,8 @@ def owner_dashboard(request):
         location_name = request.POST.get('location_name')
         latitude = request.POST.get('latitude')
         longitude = request.POST.get('longitude')
-
+        if request.FILES.get("photo"):  # 📸 Handle file upload
+            truck.photo = request.FILES["photo"]
         if truck:
             # Update existing truck
             truck.name = name
@@ -134,7 +149,7 @@ def owner_dashboard(request):
         'order_counts': order_counts
     })
 
-def customer_dashboard(request):
+def nearby_truck_view(request):
     trucks = []
     user_lat = user_lng = None
 

@@ -16,6 +16,8 @@ Including another URLconf
 """
 from django.urls import path
 from . import views
+from django.conf.urls.static import static
+from django.conf import settings
 
 urlpatterns = [
     path('', views.landing_page, name='landing'),
@@ -23,6 +25,7 @@ urlpatterns = [
     path('login/', views.login_view, name='login'),
     path('logout/', views.logout_view, name='logout'),
     path('dashboard/customer/', views.customer_dashboard, name='dashboard_customer'),
+    path('nearbytruck/', views.nearby_truck_view, name='nearby_trucks'),
     path('dashboard/owner/', views.owner_dashboard, name='owner_dashboard'),
     path('api/voice-location/', views.parse_voice_location, name='parse_voice_location'),
     path('about/', views.about_view, name='about'),

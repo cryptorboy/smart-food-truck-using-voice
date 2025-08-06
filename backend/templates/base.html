@@ -1,0 +1,65 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Customer Dashboard - GrubGo</title>
+  <link rel="stylesheet" href="{% static 'css/dash.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="logo">
+      <img src="{% static 'images/logo.png' %}" alt="GrubGo Logo">
+    </div>
+    <nav>
+        <a href="{% url 'dashboard_customer' %}" class="menu-item">
+        <img src="{% static 'icons/home.png' %}" alt="Dashboard Icon" class="nav-icon">
+        Dashboard
+        </a>
+        <a href="{% url 'nearby_trucks' %}" class="menu-item">
+        <img src="{% static 'icons/location.png' %}" alt="Nearby Trucks Icon" class="nav-icon">
+        Nearby Trucks
+        </a>
+        <a href="{% url 'view_orders' %}" class="menu-item">
+        <img src="{% static 'icons/Orders.png' %}" alt="Orders Icon" class="nav-icon">
+        Orders
+        </a>
+        </a>
+        <a href="#" class="menu-item">
+        <img src="{% static 'icons/Favorites.png' %}" alt="Favorites Icon" class="nav-icon">
+        Favorites
+        </a>
+        <a href="#" class="menu-item">
+        <img src="{% static 'icons/setting.png' %}" alt="Account Icon" class="nav-icon">
+        Account
+        </a>
+    </nav>
+  </aside>
+
+  <!-- Main Content -->
+  <main>
+    <!-- Top Navbar -->
+    <header class="top-nav">
+      <div class="nav-links">
+        <a href="{% url 'dashboard_customer' %}">Dashboard</a>
+        <a href="{% url 'nearby_trucks' %}">Nearby Trucks</a>
+        <a href="{% url 'view_orders' %}">Orders</a>
+        <a href="#">Favorites</a>
+      </div>
+      <div class="user-info">
+        <span>{{ request.user.username }}</span>
+        <div class="user-icon">👤</div>
+      </div>
+    </header>
+      {% block content %}
+      {% endblock %}
+  </main>
+</body>
+  
