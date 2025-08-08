@@ -1,0 +1,173 @@
+{% extends 'base.html' %}
+{% block content %}
+{% load static %}
+<div class="nearby-wrapper">
+  <!-- Left: Truck List -->
+  <div class="truck-list">
+    <div class="truck-list-header">
+      <h2>Nearby Food Trucks</h2>
+    </div>
+    
+    <form method="POST" class="search-bar">
+      {% csrf_token %}
+      <input type="hidden" id="lat" name="latitude">
+      <input type="hidden" id="lng" name="longitude">
+      <input type="text" autocomplete="off"  autocorrect="off" autocapitalize="off" spellcheck="false" name="location_name" id="location_name" placeholder="Search by truck or location">
+      <div id="suggestions" class="bg-white border rounded shadow-md absolute z-50 hidden"></div>
+      <button type="submit">🔍</button>
+    </form>
+    {% for truck in trucks %}
+    <a href="{% url 'view_menu' truck.id %}" class="truck-card-link">
+      <div class="truck-card">
+          {% if truck.photo %}
+            <img src="{{ truck.photo }}" alt="{{ truck.name }}" class="truck-img" />
+          {% else %}
+          <img src="{% static 'default_truck.jpg' %}" alt="Default Image" class="truck-img" />
+          {% endif %}
+          
+          <h3 class="truck-name">{{ truck.name }}</h3>
+          <p class="order-items">{{ truck.description }}</p>
+          <p class="order-date"><strong>Distance:</strong> {{ truck.distance|floatformat:2 }} km</p>
+
+          <!-- <a href="{% url 'view_menu' truck.id %}" class="view-btn">View Menu</a> -->
+        </div>
+      </a>
+      {% empty %}
+        <p>No nearby food trucks found.</p>
+      {% endfor %}
+    </div>
+
+    <!-- Right: Map -->
+    <div id="map"></div>
+  </div>
+
+  <script>
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+          document.getElementById('lat').value = position.coords.latitude;
+          document.getElementById('lng').value = position.coords.longitude;
+          document.getElementById('location-form').submit();
+        }, function(error) {
+          alert("Location access denied or unavailable.");
+        });
+      } else {
+        alert("Geolocation is not supported by this browser.");
+      }
+    }
+  if (userLat && userLng) {
+    const userIcon = L.circleMarker([userLat, userLng], {
+      radius: 8,
+      fillColor: "#007bff",
+      color: "#fff",
+      weight: 2,
+      opacity: 1,
+      fillOpacity: 0.9
+    }).addTo(map);
+
+    userIcon.bindPopup("🧍 You are here").openPopup();
+  }
+  </script>
+
+  {% if trucks %}
+  <script>
+    const userLat = {{ user_lat|default:"null" }};
+    const userLng = {{ user_lng|default:"null" }};
+
+    const map = L.map('map').setView(
+      [userLat || 15.8497, userLng || 74.4977],
+      13
+    );
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // ✅ Show user location if available
+    if (userLat && userLng) {
+      L.marker([userLat, userLng])
+      .addTo(map)
+      .bindPopup("🧍 You are here")
+      .openPopup();
+    }
+
+    // ✅ Show all nearby food trucks
+    {% for truck in trucks %}
+      L.marker([{{ truck.lat }}, {{ truck.lng }}])
+        .addTo(map)
+        .bindPopup("<strong>{{ truck.name }}</strong><br>{{ truck.distance }} km away");
+    {% endfor %}
+  </script>
+  {% endif %}
+  <script>
+    function detectLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+          document.getElementById('lat').value = position.coords.latitude;
+          document.getElementById('lng').value = position.coords.longitude;
+          document.getElementById('location-form').submit();
+        }, function(error) {
+          alert("Location access denied or unavailable.");
+        });
+      } else {
+        alert("Geolocation is not supported by this browser.");
+      }
+    }
+  if (userLat && userLng) {
+    const userIcon = L.circleMarker([userLat, userLng], {
+      radius: 8,
+      fillColor: "#007bff",
+      color: "#fff",
+      weight: 2,
+      opacity: 1,
+      fillOpacity: 0.9
+    }).addTo(map);
+
+    userIcon.bindPopup("🧍 You are here").openPopup();
+  }
+  </script>
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+    const locationInput = document.getElementById("location_name");
+    const suggestionsBox = document.getElementById("suggestions");
+
+    let typingTimer;
+    locationInput.addEventListener("input", function () {
+        clearTimeout(typingTimer);
+        const query = this.value.trim();
+
+        if (query.length < 3) {
+            suggestionsBox.innerHTML = "";
+            suggestionsBox.classList.add("hidden");
+            return;
+        }
+
+        typingTimer = setTimeout(() => {
+            fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}`)
+                .then(response => response.json())
+                .then(data => {
+                    suggestionsBox.innerHTML = "";
+                    if (data.length > 0) {
+                        data.forEach(place => {
+                            const item = document.createElement("div");
+                            item.textContent = place.display_name;
+                            item.classList.add("p-2", "hover:bg-gray-200", "cursor-pointer");
+                            item.addEventListener("click", () => {
+                                locationInput.value = place.display_name;
+                                document.getElementById('lat').value = place.lat;
+                                document.getElementById('lng').value = place.lon;
+                                suggestionsBox.classList.add("hidden");
+                            });
+                            suggestionsBox.appendChild(item);
+                        });
+                        suggestionsBox.classList.remove("hidden");
+                    } else {
+                        suggestionsBox.classList.add("hidden");
+                    }
+                })
+                .catch(err => console.error(err));
+        }, 300); // debounce typing
+    });
+});
+</script>
+
+{% endblock %}

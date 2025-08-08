@@ -106,7 +106,7 @@ def owner_dashboard(request):
         latitude = request.POST.get('latitude')
         longitude = request.POST.get('longitude')
         if request.FILES.get("photo"):  # 📸 Handle file upload
-            truck.photo = request.FILES["photo"]
+            photo = request.FILES["photo"]
         if truck:
             # Update existing truck
             truck.name = name
@@ -114,6 +114,7 @@ def owner_dashboard(request):
             truck.location_name = location_name
             truck.latitude = latitude
             truck.longitude = longitude
+            truck.photo = photo
             truck.save()
             messages.success(request, "Food truck updated.")
         else:
@@ -124,7 +125,8 @@ def owner_dashboard(request):
                 description=description,
                 location_name=location_name,
                 latitude=latitude,
-                longitude=longitude
+                longitude=longitude,
+                photo = photo,
             )
             messages.success(request, "Food truck registered.")
 
@@ -203,11 +205,13 @@ def nearby_truck_view(request):
                     'description': truck.description,
                     'lat': truck.latitude,
                     'lng': truck.longitude,
+                    'photo' : truck.photo.url,
                     'distance': round(distance, 2)
                 })
         trucks.sort(key=lambda t: t['distance'])
-
-    return render(request, 'dashboard_customer.html', {
+    # return render(request, 'core/nearby_truck.html')
+    # print(trucks)
+    return render(request, 'core/nearby_truck.html', {
         'trucks': trucks,
         'user_lat': user_lat,
         'user_lng': user_lng,
