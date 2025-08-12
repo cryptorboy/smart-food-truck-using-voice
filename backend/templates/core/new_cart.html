@@ -1,0 +1,55 @@
+{% load static %}
+<div class="order-section">
+    <div class="order-header">
+        <h2>My Orders</h2>
+        {% if cart_items %}
+        <span>{{ cart_items|length }} Items</span>
+    </div>
+    
+    <!-- Order List -->
+    <div class="order-list">
+        {% for order_item in cart_items %}
+        <div class="order-item">
+            {% if order_item.menu_item.image %}
+            <img src="{{ order_item.menu_item.image.url }}" alt="{{ order_item.menu_item.name }}">
+            {% else %}
+            <img src="{% static 'images/default-food.jpg' %}" alt="Food">
+            {% endif %}
+            <div>
+                <h3>{{ order_item.menu_item.name }}</h3>
+                <p>{{ order_item.menu_item.category|default:"" }}</p>
+                    <div class="price-row-cart">
+                    <span class="price">₹{{ order_item.menu_item.price }}</span>
+                    <div class="quantity">
+                                <!-- Decrement Button -->
+                                <form action="{% url 'update_cart_item' order_item.id %}" method="post" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="quantity" value="{{ order_item.quantity|add:'-1' }}">
+                                    <button type="submit" class="decrement-btn">-</button>
+                                </form>
+
+                        <span class="quantity-value">{{ order_item.quantity|default:"0" }}</span>
+                        <!-- Increment Button -->
+                        <form action="{% url 'update_cart_item' order_item.id %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <input type="hidden" name="quantity" value="{{ order_item.quantity|add:'+1' }}">
+                            <button type="submit" class="increment-btn">+</button>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    <!-- Order Summary -->
+    <div class="order-summary">
+        <div><span>Discount</span><span>{{ discount|default:"0%" }}</span></div>
+        <div><span>Delivery</span><span>{{ delivery_charge|default:"Free" }}</span></div>
+        <div class="total"><span>Total</span><span>₹{{ total }}</span></div>
+        <a href="{% url 'view_cart' %}" class="confirm-btn">Confirm Order</a> 
+    {% else %}
+        <p>Your cart is empty.</p>
+    {% endif %}
+</div>

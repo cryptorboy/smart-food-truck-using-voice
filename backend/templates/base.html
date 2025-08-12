@@ -28,19 +28,19 @@
         <img src="{% static 'icons/location.png' %}" alt="Nearby Trucks Icon" class="nav-icon">
         Nearby Trucks
         </a>
+        <a href="{% url 'view_cart' %}" class="menu-item">
+        <img src="{% static 'icons/Favorites.png' %}" alt="Favorites Icon" class="nav-icon">
+        View Cart
+        </a>
         <a href="{% url 'view_orders' %}" class="menu-item">
         <img src="{% static 'icons/Orders.png' %}" alt="Orders Icon" class="nav-icon">
         Orders
         </a>
         </a>
-        <a href="#" class="menu-item">
-        <img src="{% static 'icons/Favorites.png' %}" alt="Favorites Icon" class="nav-icon">
-        Favorites
-        </a>
-        <a href="#" class="menu-item">
+        <!-- <a href="#" class="menu-item">
         <img src="{% static 'icons/setting.png' %}" alt="Account Icon" class="nav-icon">
         Account
-        </a>
+        </a> -->
     </nav>
   </aside>
 
@@ -51,8 +51,8 @@
       <div class="nav-links">
         <a href="{% url 'dashboard_customer' %}">Dashboard</a>
         <a href="{% url 'nearby_trucks' %}">Nearby Trucks</a>
+        <a href="{% url 'view_cart' %}">View Cart</a>
         <a href="{% url 'view_orders' %}">Orders</a>
-        <a href="#">Favorites</a>
       </div>
       <div class="user-info">
         <span>{{ request.user.username }}</span>
@@ -63,4 +63,10 @@
       {% endblock %}
   </main>
 </body>
-  
+<script>
+  document.querySelectorAll(".qty-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+        location.reload();
+    });
+});
+</script>

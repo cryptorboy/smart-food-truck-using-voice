@@ -27,7 +27,7 @@ from .models import CartItem, Order, OrderItem
 @login_required
 def add_to_cart(request, item_id):
     item = get_object_or_404(MenuItem, id=item_id)
-
+    truck_id = item.food_truck_id
     # Get quantity from POST
     quantity = int(request.POST.get('quantity', 1))
 
@@ -41,14 +41,16 @@ def add_to_cart(request, item_id):
         cart_item.quantity = quantity
 
     cart_item.save()
-    return redirect('view_cart')  # or 'view_menu' if needed
+    # return redirect('view_cart')  # or 'view_menu' if needed
+    return redirect('view_menu', truck_id)
+    
 
 @login_required
 def view_cart(request):
     cart_items = CartItem.objects.filter(user=request.user)
     total = sum(item.total_price() for item in cart_items)
-    return render(request, 'core/cart.html', {
-        'cart_items': cart_items,
+    return render(request, 'core/view_cart.html', {
+        'cart_items': cart_items,   
         'total': total
     })
 
@@ -61,22 +63,54 @@ def remove_cart_item(request, item_id):
 @login_required
 def update_cart_item(request, item_id):
     item = get_object_or_404(CartItem, id=item_id, user=request.user)
+    food_truck = item.menu_item.food_truck_id
+
     if request.method == 'POST':
-        new_quantity = int(request.POST.get('quantity', 1))
-        if new_quantity > 0:
+        action = request.POST.get('action')  # increment, decrement, or update
+        new_quantity = int(request.POST.get('quantity', item.quantity))
+
+        if action == 'increment':
+            item.quantity += 1
+            item.save()
+
+        elif action == 'decrement':
+            if item.quantity > 1:
+                item.quantity -= 1
+                item.save()
+            else:
+                item.delete()  # Remove item if it reaches 0
+
+        elif new_quantity > 0:
             item.quantity = new_quantity
             item.save()
+
         else:
-            item.delete()  # Remove item if quantity is 0
+            item.delete()  # Remove if 0 or less
+        return redirect('view_menu',food_truck)
     return redirect('view_cart')
+    
 
 @login_required
 def view_menu(request, truck_id):
     truck = get_object_or_404(FoodTruck, id=truck_id)
     menu_items = MenuItem.objects.filter(food_truck=truck)
-    return render(request, 'core/view_menu.html', {
+    cart_items = CartItem.objects.filter(user=request.user)
+    quantities = {ci.menu_item.id: ci.quantity for ci in cart_items}
+    total = sum(item.total_price() for item in cart_items)
+    categories = (
+        MenuItem.objects
+        .filter(food_truck=truck)
+        .values_list('category', flat=True)
+        .distinct()
+    )
+    for item in menu_items:
+        item.quantity = quantities.get(item.id, 0)
+    return render(request, 'core/menu.html', {
         'truck': truck,
         'menu_items': menu_items,
+        'categories': categories,
+        'cart_items': cart_items,
+        'total': total,
     })
 
 @login_required
@@ -406,3 +440,31 @@ def voice_command_view(request):
 
 
     return JsonResponse({'message': "Invalid request."})
+
+
+def update_cart(request, item_id):
+    item = get_object_or_404(CartItem, id=item_id, user=request.user)
+    food_truck = item.menu_item.food_truck_id
+
+    if request.method == 'POST':
+        action = request.POST.get('action')  # increment, decrement, or update
+        new_quantity = int(request.POST.get('quantity', item.quantity))
+
+        if action == 'increment':
+            item.quantity += 1
+            item.save()
+
+        elif action == 'decrement':
+            if item.quantity > 1:
+                item.quantity -= 1
+                item.save()
+            else:
+                item.delete()  # Remove item if it reaches 0
+
+        elif new_quantity > 0:
+            item.quantity = new_quantity
+            item.save()
+
+        else:
+            item.delete()  # Remove if 0 or less
+    return redirect('view_cart')

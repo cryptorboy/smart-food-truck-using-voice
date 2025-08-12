@@ -160,6 +160,8 @@ def nearby_truck_view(request):
         try:
             user_lat = float(request.GET.get('lat'))
             user_lng = float(request.GET.get('lng'))
+            location_name = request.POST.get('location_name')
+            request.session['location_name'] = location_name
 
             request.session['customer_lat'] = user_lat
             request.session['customer_lng'] = user_lng
@@ -172,6 +174,8 @@ def nearby_truck_view(request):
             try:
                 user_lat = float(request.POST.get('latitude'))
                 user_lng = float(request.POST.get('longitude'))
+                location_name = request.POST.get('location_name')
+                request.session['location_name'] = location_name
 
                 request.session['customer_lat'] = user_lat
                 request.session['customer_lng'] = user_lng
@@ -187,6 +191,8 @@ def nearby_truck_view(request):
             if user_lat:
                 request.session['customer_lat'] = user_lat
                 request.session['customer_lng'] = user_lng
+                request.session['location_name'] = location_name
+
             else:
                 messages.error(request, "Could not find that location.")
 
@@ -194,6 +200,9 @@ def nearby_truck_view(request):
     if not user_lat or not user_lng:
         user_lat = request.session.get('customer_lat')
         user_lng = request.session.get('customer_lng')
+        location_name = request.POST.get('location_name')
+        request.session['location_name'] = location_name
+
         
     if user_lat and user_lng:
         for truck in FoodTruck.objects.all():
@@ -210,12 +219,13 @@ def nearby_truck_view(request):
                 })
         trucks.sort(key=lambda t: t['distance'])
     # return render(request, 'core/nearby_truck.html')
-    # print(trucks)
+    print(request.session.get('location_name'))
+
     return render(request, 'core/nearby_truck.html', {
         'trucks': trucks,
         'user_lat': user_lat,
         'user_lng': user_lng,
-        'location_name': request.session.get('location_name', '')
+        'location_name': request.session.get('location_name','')
     })
 
 def about_view(request):
