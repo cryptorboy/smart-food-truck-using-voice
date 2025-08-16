@@ -21,10 +21,12 @@ def haversine_distance(lat1, lon1, lat2, lon2):
 
 
 def get_lat_lng_from_location(location_name):
+    print(location_name)
     url = f"https://nominatim.openstreetmap.org/search?q={location_name}&format=json"
     try:
         response = requests.get(url, headers={'User-Agent': 'GrubGoApp/1.0'})
         data = response.json()
+        print(float(data[0]['lat']), float(data[0]['lon']))
         if data:
             return float(data[0]['lat']), float(data[0]['lon'])
     except:

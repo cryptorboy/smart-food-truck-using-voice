@@ -21,29 +21,35 @@
     </div>
     <nav>
         <a href="{% url 'dashboard_customer' %}" class="menu-item">
-        <img src="{% static 'icons/home.png' %}" alt="Dashboard Icon" class="nav-icon">
+          <img src="{% static 'icons/home.png' %}" alt="Dashboard Icon" class="nav-icon">
         Dashboard
         </a>
         <a href="{% url 'nearby_trucks' %}" class="menu-item">
-        <img src="{% static 'icons/location.png' %}" alt="Nearby Trucks Icon" class="nav-icon">
-        Nearby Trucks
+          <img src="{% static 'icons/location.png' %}" alt="Nearby Trucks Icon" class="nav-icon">
+          Nearby Trucks
         </a>
         <a href="{% url 'view_cart' %}" class="menu-item">
-        <img src="{% static 'icons/Favorites.png' %}" alt="Favorites Icon" class="nav-icon">
-        View Cart
+          <img src="{% static 'icons/Favorites.png' %}" alt="Favorites Icon" class="nav-icon">
+          View Cart
         </a>
         <a href="{% url 'view_orders' %}" class="menu-item">
         <img src="{% static 'icons/Orders.png' %}" alt="Orders Icon" class="nav-icon">
         Orders
-        </a>
-        </a>
-        <!-- <a href="#" class="menu-item">
+      </a>
+      <!-- <a href="#" class="menu-item">
         <img src="{% static 'icons/setting.png' %}" alt="Account Icon" class="nav-icon">
         Account
-        </a> -->
+      </a> -->
     </nav>
+    <div id="voice-container">
+      <!-- Voice Text Above Button -->
+        <div id="voice-text"class="hidden">voice command</div>
+        
+        <!-- Mic Button -->
+        <button id="voiceBtn">🎤</button>
+      </div>
   </aside>
-
+  
   <!-- Main Content -->
   <main>
     <!-- Top Navbar -->
@@ -61,12 +67,7 @@
     </header>
       {% block content %}
       {% endblock %}
-  </main>
+    </main>
+</div>
 </body>
-<script>
-  document.querySelectorAll(".qty-btn").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-        location.reload();
-    });
-});
-</script>
+<script src="{% static 'js/voice_controller.js' %}"></script>

@@ -1,58 +1,54 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<head>
-  <title>Track Orders</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-</head>
-  <div class="max-w-5xl mx-auto bg-white p-6 rounded-xl shadow space-y-6">
-    <h1 class="text-2xl font-bold">📦 Track Your Orders</h1>
 
-    {% for order in orders %}
-      <div class="border rounded p-4 bg-gray-50">
-        <h2 class="text-lg font-semibold">Order #{{ order.id }} – {{ order.status }}</h2>
-        <p class="text-sm text-gray-600">From: {{ order.truck_name }}</p>
-        <p class="text-sm">Placed on: {{ order.created_at|date:"M d, Y h:i A" }}</p>
-        <p class="text-sm">Total: ₹{{ order.total }}</p>
-
-        <ul class="list-disc pl-5 mt-2 text-sm text-gray-700">
-          {% for item in order.items %}
-            <li>{{ item.menu_item.name }} × {{ item.quantity }} – ₹{{ item.price }}</li>
-          {% endfor %}
-        </ul>
-
-        <!-- <div id="map-{{ order.id }}" class="mt-4 h-64 rounded border"></div> -->
-      </div>
-    {% endfor %}
-  </div>
+<div class="orders-container">
+  <h1 class="page-title">Track Your Orders</h1>
 
   {% for order in orders %}
-    <script>
-      document.addEventListener("DOMContentLoaded", function () {
-        const map = L.map("map-{{ order.id }}").setView([{{ order.customer_lat }}, {{ order.customer_lng }}], 13);
+    <div class="order-card">
+      <h2 class="order-title">Order #{{ order.id }} – {{ order.status }}</h2>
+      <p class="order-meta">From: {{ order.truck_name }}</p>
+      <p class="order-meta">Placed on: {{ order.created_at|date:"M d, Y h:i A" }}</p>
+      <p class="order-total">Total: ₹{{ order.total }}</p>
 
-        L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          attribution: "&copy; OpenStreetMap contributors"
-        }).addTo(map);
+      <ul class="order-items">
+        {% for item in order.items %}
+          <li>{{ item.menu_item.name }} × {{ item.quantity }} – ₹{{ item.price }}</li>
+        {% endfor %}
+      </ul>
 
-        // Customer location (selected during order)
-        L.marker([{{ order.customer_lat }}, {{ order.customer_lng }}])
-          .addTo(map).bindPopup("You").openPopup();
-
-        // Food truck location
-        L.marker([{{ order.truck_lat }}, {{ order.truck_lng }}])
-          .addTo(map).bindPopup("{{ order.truck_name }}");
-
-        // Draw line
-        const latlngs = [
-          [{{ order.customer_lat }}, {{ order.customer_lng }}],
-          [{{ order.truck_lat }}, {{ order.truck_lng }}]
-        ];
-        L.polyline(latlngs, { color: 'blue' }).addTo(map);
-      });
-    </script>
+      <!-- Uncomment to show map -->
+      <!-- <div id="map-{{ order.id }}" class="order-map"></div> -->
+    </div>
   {% endfor %}
+</div>
+
+{% for order in orders %}
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const map = L.map("map-{{ order.id }}").setView([{{ order.customer_lat }}, {{ order.customer_lng }}], 13);
+
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
+      }).addTo(map);
+
+      // Customer location
+      L.marker([{{ order.customer_lat }}, {{ order.customer_lng }}])
+        .addTo(map).bindPopup("You").openPopup();
+
+      // Truck location
+      L.marker([{{ order.truck_lat }}, {{ order.truck_lng }}])
+        .addTo(map).bindPopup("{{ order.truck_name }}");
+
+      // Line between truck and customer
+      const latlngs = [
+        [{{ order.customer_lat }}, {{ order.customer_lng }}],
+        [{{ order.truck_lat }}, {{ order.truck_lng }}]
+      ];
+      L.polyline(latlngs, { color: 'blue' }).addTo(map);
+    });
+  </script>
+{% endfor %}
 
 {% endblock %}

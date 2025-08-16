@@ -255,7 +255,7 @@ def checkout_view(request):
         }
         return render(request, 'core/online_payment.html', context)
 
-    return render(request, 'core/checkout.html', {
+    return render(request, 'core/view_cart.html', {
         'cart_items': cart_items,
         'total': total,
         'default_address': request.user.profile.default_address if hasattr(request.user, 'profile') else ''
@@ -298,7 +298,7 @@ def voice_command_view(request):
             trucks = []
             for truck in FoodTruck.objects.all():
                 dist = haversine_distance(lat, lng, truck.latitude, truck.longitude)
-                if dist <= 5:
+                if dist <= 10:
                     trucks.append({
                         'id': truck.id,
                         'name': truck.name,
@@ -307,7 +307,7 @@ def voice_command_view(request):
 
             if not trucks:
                 return JsonResponse({'message': f"No food trucks found near {location}."})
-            return JsonResponse({'message': f"Showing trucks near {location}.", 'redirect_url': '/dashboard/customer/'})
+            return JsonResponse({'message': f"Showing trucks near {location}.", 'redirect_url': '/nearbytruck/'})
 
         elif intent == 'show_menu_by_name' and truck_name:
             truck = FoodTruck.objects.filter(name__iexact=truck_name).first()
@@ -436,7 +436,7 @@ def voice_command_view(request):
                 cart_items.delete()
                 return JsonResponse({'message': f"Order placed with {payment_method}.", 'redirect_url': '/core/order-tracking/'})
 
-        return JsonResponse({'message': "Here is your cart.", 'redirect_url': '/core/checkout/'})
+            return JsonResponse({'message': "Here is your cart.", 'redirect_url': '/core/checkout/'})
 
 
     return JsonResponse({'message': "Invalid request."})

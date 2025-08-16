@@ -207,7 +207,7 @@ def nearby_truck_view(request):
     if user_lat and user_lng:
         for truck in FoodTruck.objects.all():
             distance = haversine_distance(user_lat, user_lng, truck.latitude, truck.longitude)
-            if distance <= 5:
+            if distance <= 10:
                 trucks.append({
                     'id': truck.id,
                     'name': truck.name,
