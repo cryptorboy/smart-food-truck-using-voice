@@ -1,0 +1,67 @@
+{% extends 'foodtruck/owner_base.html' %}
+{% block content %}
+{% load static %}
+<!-- Main Content -->
+        <div class="main-content-owner">
+            <div class="header-owner">
+                <h1>{{ truck.name|default:'Owner Dashboard' }}</h1>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-owner">
+                <div class="card-owner">
+                    <h3>Todays Total Earnings</h3>
+                    <p>₹ {{ total_earnings }}</p>
+                </div>
+                <div class="card-owner">
+                    <h3>Pnding Orders</h3>
+                    <p>{{ pending_order }}</p>
+                </div>
+                <div class="card-owner">
+                    <h3>Active Orders</h3>
+                    <p>{{ active_order_count }}</p>
+                </div>
+            </div>
+
+            <!-- Active Orders -->
+            <div class="orders-section-owner">
+                <h2>Active Orders</h2>
+                <div class="table-container-owner">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Status</th>
+                                <th>Total</th>
+                                <th>Placed At</th>
+                                <th>Items</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in active_orders %}
+                            <tr>
+                                <td>#{{ order.id }}</td>
+                                <td>{{ order.customer.username }}</td>
+                                <td>{{ order.status }}</td>
+                                <td>₹{{ order.total_amount }}</td>
+                                <td>{{ order.created_at|date:"H:i d M" }}</td>
+                                <td>
+                                    <ul class="items-list-owner">
+                                        {% for item in order.items.all %}
+                                            <li>{{ item.menu_item.name }} × {{ item.quantity }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6">No active orders</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+{% endblock %}

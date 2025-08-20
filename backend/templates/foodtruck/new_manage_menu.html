@@ -1,0 +1,104 @@
+{% extends 'foodtruck/owner_base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="content">
+    <!-- Left Content -->
+    <div class="menu-section">
+        <h2>{{ truck.name }}</h2>
+
+        <!-- Categories -->
+        <div class="categories">
+            <button class="active">All</button>
+            {% for category in categories %}
+                <button>{{ category|title }}</button>
+            {% endfor %}
+        </div>
+
+
+        <!-- Menu Items -->
+        <div class="menu-grid">
+            {% for item in items %}
+            <div class="menu-card" data-item-id="{{ item.id }}">
+                {% if item.image %}
+                    <img src="{{ item.image.url }}" alt="{{ item.name }}">
+                {% else %}
+                    <img src="{% static 'images/default-food.jpg' %}" alt="Food">
+                {% endif %}
+                <h3>{{ item.name }}</h3>
+                <p>{{ item.category|default:"" }}</p>
+                <div class="price-row">
+                    <span class="price">₹{{ item.price }}</span>
+                    <div class="quantity">
+                        <!-- Decrement Button -->
+                        {% for cart_item in cart_items %}
+                            {% if cart_item.menu_item.id == item.id %}
+                                <!-- Decrement Button -->
+                                <form action="{% url 'update_cart_item' cart_item.id %}" method="post" style="display:inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="quantity" value="{{ cart_item.quantity|add:'-1' }}">
+                                    <button type="submit" class="decrement-btn">-</button>
+                                </form>
+                            {% endif %}
+                        {% endfor %}
+
+                        <span class="quantity-value">{{ item.quantity|default:"0" }}</span>
+                        <!-- Increment Button -->
+                        <form action="{% url 'add_to_cart' item.id %}" method="post" style="display:inline;">
+                            {% csrf_token %}
+                            <button type="submit" class="increment-btn">+</button>
+                        </form>
+
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p>No menu items available.</p>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <!-- Right Panel -->
+    <div class="checkout-section">
+        <form class="checkout-section" method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="image-upload">
+                <img id="preview" src="{% static 'images/placeholder.png' %}" alt="Preview">
+                <input type="file" name="photo" id="photo" accept="image/*" onchange="previewImage(event)">
+            </div>
+            
+            <label>Cuisine</label>
+            <select name="cuisine">
+                <option value="veg">Veg</option>
+                <option value="nonveg">Non-Veg</option>
+            </select>
+            
+            <label>Item Name</label>
+            <input type="text" name="name">
+
+            <label>Description</label>
+            <textarea name="description"></textarea>
+            
+            <label>Price</label>
+            <input type="number" name="price">
+            
+            <label>Category</label>
+            <select name="category">
+                {% for category in categories %}
+                <option value="{{ category.id }}">{{ category.name }}</option>
+                {% endfor %}
+            </select>
+            
+            <button type="submit" class="btn-submit">Add Menu Item</button>
+        </form>
+    </div>
+</div>
+
+<script>
+function previewImage(event) {
+    const output = document.getElementById('preview');
+    output.src = URL.createObjectURL(event.target.files[0]);
+    output.style.display = 'block';
+}
+</script>
+{% endblock %}

@@ -31,7 +31,7 @@ def manage_menu(request):
         else:
             messages.error(request, "Name and Price are required.")
 
-    return render(request, 'foodtruck/menu.html', {
+    return render(request, 'foodtruck/new_manage_menu.html', {
         'truck': truck,
         'items': items,
     })
@@ -145,3 +145,62 @@ def update_order_status(request, order_id):
         order.status = 'completed'
     order.save()
     return redirect('owner_orders')
+
+@login_required
+def manage_truck(request):
+    # Only get the truck owned by the current user
+    truck = FoodTruck.objects.filter(owner=request.user).first()
+
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        description = request.POST.get('description')
+        location_name = request.POST.get('location_name')
+        latitude = request.POST.get('latitude')
+        longitude = request.POST.get('longitude')
+        photo = request.FILES.get("image")
+        if request.FILES.get("photo"):  # 📸 Handle file upload
+            photo = request.FILES["photo"]
+        if truck:
+            # Update existing truck
+            truck.name = name
+            truck.description = description
+            truck.location_name = location_name
+            truck.latitude = latitude
+            truck.longitude = longitude
+            if photo:   # only replace if new image uploaded
+                truck.photo = photo
+            truck.save()
+            messages.success(request, "Food truck updated.")
+        else:
+            # Create a new truck
+            FoodTruck.objects.create(
+                owner=request.user,
+                name=name,
+                description=description,
+                location_name=location_name,
+                latitude=latitude,
+                longitude=longitude,
+                photo = photo,
+            )
+            messages.success(request, "Food truck registered.")
+
+        return redirect('manage_truck')
+# 🟦 Order Status Counts
+    order_counts = {
+        'pending': 0,
+        'preparing': 0,
+        'out_for_delivery': 0,
+        'completed': 0,
+    }
+
+    if truck:
+        orders = Order.objects.filter(food_truck=truck)
+        for status in order_counts:
+            order_counts[status] = orders.filter(status=status).count()
+
+    menu_items = MenuItem.objects.filter(food_truck=truck) if truck else []
+    return render(request, 'foodtruck/register_truck.html', {
+        'truck': truck,
+        'menu_items': menu_items,
+        'order_counts': order_counts
+    })

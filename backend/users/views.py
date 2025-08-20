@@ -15,7 +15,7 @@ from core.utils import get_lat_lng_from_location, haversine_distance
 from foodtrucks.models import FoodTruck,MenuItem
 from core.models import Order
 from .models import Contact
-
+from django.utils.timezone import now
 load_dotenv()
 
 def register_view(request):
@@ -92,64 +92,44 @@ def customer_dashboard(request):
 
 from core.utils import get_lat_lng_from_location
 from foodtrucks.models import FoodTruck
-
+from django.db.models import Sum
 
 @login_required
 def owner_dashboard(request):
-    # Only get the truck owned by the current user
+    # Get logged-in owner’s food truck
     truck = FoodTruck.objects.filter(owner=request.user).first()
+    print(Order.objects.filter(food_truck=truck))
+    if not truck:
+        return render(request, "owner_dashboard.html", {"error": "No truck registered yet!"})
 
-    if request.method == 'POST':
-        name = request.POST.get('name')
-        description = request.POST.get('description')
-        location_name = request.POST.get('location_name')
-        latitude = request.POST.get('latitude')
-        longitude = request.POST.get('longitude')
-        if request.FILES.get("photo"):  # 📸 Handle file upload
-            photo = request.FILES["photo"]
-        if truck:
-            # Update existing truck
-            truck.name = name
-            truck.description = description
-            truck.location_name = location_name
-            truck.latitude = latitude
-            truck.longitude = longitude
-            truck.photo = photo
-            truck.save()
-            messages.success(request, "Food truck updated.")
-        else:
-            # Create a new truck
-            FoodTruck.objects.create(
-                owner=request.user,
-                name=name,
-                description=description,
-                location_name=location_name,
-                latitude=latitude,
-                longitude=longitude,
-                photo = photo,
-            )
-            messages.success(request, "Food truck registered.")
+    # Active orders
+    active_orders = (
+        Order.objects.filter(food_truck=truck, status__in=["preparing", "out_for_delivery"])
+    )
+    pending_orders = (
+        Order.objects.filter(food_truck=truck, status__in=["pending"])
+    )
 
-        return redirect('owner_dashboard')
-# 🟦 Order Status Counts
-    order_counts = {
-        'pending': 0,
-        'preparing': 0,
-        'out_for_delivery': 0,
-        'completed': 0,
+    today = now().date()
+    total_earnings = (
+        Order.objects.filter(
+            food_truck=truck,
+            status="completed",
+            created_at__date=today
+        )
+        .aggregate(Sum("total_amount"))
+        .get("total_amount__sum", 0)
+    ) or 0
+
+    context = {
+        "truck": truck,
+        "active_orders": active_orders,
+        "total_earnings": total_earnings,
+        "pending_order": pending_orders.count(),
+        "active_order_count": active_orders.count(),
     }
-
-    if truck:
-        orders = Order.objects.filter(food_truck=truck)
-        for status in order_counts:
-            order_counts[status] = orders.filter(status=status).count()
-
-    menu_items = MenuItem.objects.filter(food_truck=truck) if truck else []
-    return render(request, 'owner_dashboard.html', {
-        'truck': truck,
-        'menu_items': menu_items,
-        'order_counts': order_counts
-    })
+    print(context)
+    return render(request, "new_owner_dashboard.html", context)
 
 def nearby_truck_view(request):
     trucks = []

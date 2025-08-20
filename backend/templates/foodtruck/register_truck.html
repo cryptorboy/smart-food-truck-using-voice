@@ -1,0 +1,147 @@
+{% extends 'foodtruck/owner_base.html' %}
+{% load static %}
+{% block content %}
+
+<!-- Register Form + Map -->
+            <div class="content">
+                <!-- Left Card -->
+                <section class="form-card">
+                    <h2>Manage Food Truck</h2>
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        
+                        <!-- Upload image -->
+                        <div class="image-upload">
+                            {% if truck.photo %}
+                                <img id="preview" src="{{ truck.photo.url }}" alt="Food Truck Image" class="uploaded-image">
+                            {% else %}
+                                <div class="image-placeholder">🖼️</div>
+                                <img id="preview" src="https://via.placeholder.com/150" alt="Preview" class="uploaded-image">
+                            {% endif %}
+                            
+                            <label class="upload-btn">
+                                {% if truck.photo %} Change Image {% else %} Upload Image {% endif %}
+                                <input type="file" name="image" id="imageInput" accept="image/*" hidden>
+                            </label>
+                        </div>
+
+                        <!-- Inputs -->
+                        <input type="text" name="name" value="{{ truck.name|default:'' }}" placeholder="Your Food Truck Name" required>
+                        <input type="text" name="description" value="{{ truck.description|default:'' }}" placeholder="Description" required>
+                        <div class="location-input">
+                            <input type="text" name="location_name" value="{{ truck.location_name|default:'' }}" placeholder="Click button/type/click on map">
+                            <button type="button" onclick="useCurrentLocation()" class="map-btn">📍</button>
+                        </div>
+                        <input type="number" step="any" id="lat" name="latitude" value="{{ truck.latitude|default:'' }}" placeholder="Latitude" class="w-full p-2 border rounded" required readonly>
+                        <input type="number" step="any" id="lng" name="longitude" value="{{ truck.longitude|default:'' }}" placeholder="Longitude" class="w-full p-2 border rounded" required readonly>
+
+                        <button type="submit" class="submit-btn"> {% if truck %}Update{% else %}Register{% endif %} Food Truck</button>
+                    </form>
+                </section>
+
+                <!-- Right Map -->
+                <section class="map-card">
+                    <!-- <div class="search-box">
+                        <input type="text" placeholder="Enter Location">
+                        <button>🔍</button>
+                    </div> -->
+                    <div class="map-placeholder" id="map">
+                        <!-- Map integration later -->
+                        🗺️ Map Goes Here
+                    </div>
+                </section>
+            </div>
+              <script>
+            const lat = {{ truck.latitude|default:"15.8497" }};
+            const lng = {{ truck.longitude|default:"74.4977" }};
+
+            const map = L.map('map').setView([lat, lng], 13);
+
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+
+            let marker = L.marker([lat, lng]).addTo(map);
+
+            // Location search
+            L.Control.geocoder({
+            defaultMarkGeocode: false
+            })
+            .on('markgeocode', function(e) {
+            const center = e.geocode.center;
+            map.setView(center, 16);
+            if (marker) {
+                marker.setLatLng(center);
+            } else {
+                marker = L.marker(center).addTo(map);
+            }
+            document.getElementById("lat").value = center.lat.toFixed(6);
+            document.getElementById("lng").value = center.lng.toFixed(6);
+            })
+            .addTo(map);
+
+            // Manual click on map
+            map.on('click', function(e) {
+            const { lat, lng } = e.latlng;
+            if (marker) {
+                marker.setLatLng(e.latlng);
+            } else {
+                marker = L.marker(e.latlng).addTo(map);
+            }
+            document.getElementById("lat").value = lat.toFixed(6);
+            document.getElementById("lng").value = lng.toFixed(6);
+            });
+
+            function useCurrentLocation() {
+            if (!navigator.geolocation) {
+                alert("Geolocation is not supported by your browser.");
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(success, error, {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            });
+
+            function success(position) {
+                const lat = position.coords.latitude.toFixed(6);
+                const lng = position.coords.longitude.toFixed(6);
+
+                console.log("Detected current location:", lat, lng);
+
+                // Set input values
+                document.getElementById("lat").value = lat;
+                document.getElementById("lng").value = lng;
+
+                // Move map and marker
+                const newLatLng = [parseFloat(lat), parseFloat(lng)];
+                map.setView(newLatLng, 16);
+                if (marker) {
+                marker.setLatLng(newLatLng);
+                } else {
+                marker = L.marker(newLatLng).addTo(map);
+                }
+            }
+
+            function error(err) {
+                alert("Error fetching location: " + err.message);
+                console.error("Location error:", err);
+            }
+            }
+
+  </script>
+  <script>
+    document.getElementById("imageInput").addEventListener("change", function(event) {
+        const file = event.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById("preview").src = e.target.result;
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+    </script>
+
+{% endblock %}

@@ -25,4 +25,6 @@ urlpatterns = [
     path('menu/delete/<int:item_id>/', views.delete_menu_item, name='delete_menu_item'),
     path('orders/', views.owner_orders, name='owner_orders'),
     path('orders/update/<int:order_id>/', views.update_order_status, name='update_order_status'),
+    path('mangetruck/', views.manage_truck, name='manage_truck'),
+
 ]
