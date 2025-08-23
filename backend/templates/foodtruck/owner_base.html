@@ -13,26 +13,26 @@
   <script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
 </head>
 <body>
-
+  {% block sidebar %}
   <!-- Sidebar -->
   <aside class="sidebar">
     <div class="logo">
       <img src="{% static 'images/logo.png' %}" alt="GrubGo Logo">
     </div>
     <nav>
-        <a href="{% url 'owner_dashboard' %}" class="menu-item">
-          <img src="{% static 'icons/home.png' %}" alt="Dashboard Icon" class="nav-icon">
+      <a href="{% url 'owner_dashboard' %}" class="menu-item">
+        <img src="{% static 'icons/home.png' %}" alt="Dashboard Icon" class="nav-icon">
         Dashboard
-        </a>
-        <a href="{% url 'owner_orders' %}" class="menu-item">
-          <img src="{% static 'icons/location.png' %}" alt="Nearby Trucks Icon" class="nav-icon">
-          Manage Orders
-        </a>
-        <a href="{% url 'manage_menu' %}" class="menu-item">
-          <img src="{% static 'icons/Favorites.png' %}" alt="Favorites Icon" class="nav-icon">
-          Manage Menu
-        </a>
-        <a href="{% url 'manage_truck' %}" class="menu-item">
+      </a>
+      <a href="{% url 'owner_orders' %}" class="menu-item">
+        <img src="{% static 'icons/location.png' %}" alt="Nearby Trucks Icon" class="nav-icon">
+        Manage Orders
+      </a>
+      <a href="{% url 'manage_menu' %}" class="menu-item">
+        <img src="{% static 'icons/Favorites.png' %}" alt="Favorites Icon" class="nav-icon">
+        Manage Menu
+      </a>
+      <a href="{% url 'manage_truck' %}" class="menu-item">
         <img src="{% static 'icons/Orders.png' %}" alt="Orders Icon" class="nav-icon">
         Edit Truck
       </a>
@@ -42,6 +42,7 @@
       </a> -->
     </nav>
   </aside>
+  {% endblock %}
   
   <!-- Main Content -->
   <main>

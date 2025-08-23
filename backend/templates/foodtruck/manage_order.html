@@ -1,0 +1,130 @@
+{% extends 'foodtruck/owner_base.html' %}
+{% load static %}
+
+{% block content %}
+ <section class="orders-section">
+        <!-- Pending -->
+        <div class="order-column">
+            <h2>Pending Orders</h2>
+            {% for order in orders %}
+                {% if order.status == 'Pending' %}
+                    <div class="order-card">
+                        <p><strong>#{{ order.id }} - {{ order.customer_name }}</strong></p>
+                        <p>{{ order.created_at|date:"M d, h:i A" }}</p>
+                        <p>Location: {{ order.address }}</p>
+                        <ul>
+                            {% for item in order.items.all %}
+                                <li><strong>{{ item.name }} x {{ item.quantity }}</strong></li>
+                            {% endfor %}
+                        </ul>
+                        <form method="post" action="{% url 'update_order' order.id %}">
+                            {% csrf_token %}
+                            <select name="status">
+                                <option {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option {% if order.status == 'Preparing' %}selected{% endif %}>Preparing</option>
+                                <option {% if order.status == 'Out of delivery' %}selected{% endif %}>Out of delivery</option>
+                                <option {% if order.status == 'Completed' %}selected{% endif %}>Completed</option>
+                            </select>
+                            <button type="submit">Update</button>
+                        </form>
+                    </div>
+                {% endif %}
+            {% empty %}
+                <p>No pending orders</p>
+            {% endfor %}
+        </div>
+
+        <!-- Preparing -->
+        <div class="order-column">
+            <h2>Preparing</h2>
+            {% for order in orders %}
+                {% if order.status == 'Preparing' %}
+                    <div class="order-card">
+                        <p><strong>#{{ order.id }} - {{ order.customer_name }}</strong></p>
+                        <p>{{ order.created_at|date:"M d, h:i A" }}</p>
+                        <p>Location: {{ order.address }}</p>
+                        <ul>
+                            {% for item in order.items.all %}
+                                <li><strong>{{ item.name }} x {{ item.quantity }}</strong></li>
+                            {% endfor %}
+                        </ul>
+                        <form method="post" action="{% url 'update_order' order.id %}">
+                            {% csrf_token %}
+                            <select name="status">
+                                <option {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option {% if order.status == 'Preparing' %}selected{% endif %}>Preparing</option>
+                                <option {% if order.status == 'Out of delivery' %}selected{% endif %}>Out of delivery</option>
+                                <option {% if order.status == 'Completed' %}selected{% endif %}>Completed</option>
+                            </select>
+                            <button type="submit">Update</button>
+                        </form>
+                    </div>
+                {% endif %}
+            {% empty %}
+                <p>No preparing orders</p>
+            {% endfor %}
+        </div>
+
+        <!-- Out of Delivery -->
+        <div class="order-column">
+            <h2>Out Of Delivery</h2>
+            {% for order in orders %}
+                {% if order.status == 'Out of delivery' %}
+                    <div class="order-card">
+                        <p><strong>#{{ order.id }} - {{ order.customer_name }}</strong></p>
+                        <p>{{ order.created_at|date:"M d, h:i A" }}</p>
+                        <p>Location: {{ order.address }}</p>
+                        <ul>
+                            {% for item in order.items.all %}
+                                <li><strong>{{ item.name }} x {{ item.quantity }}</strong></li>
+                            {% endfor %}
+                        </ul>
+                        <form method="post" action="{% url 'update_order' order.id %}">
+                            {% csrf_token %}
+                            <select name="status">
+                                <option {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option {% if order.status == 'Preparing' %}selected{% endif %}>Preparing</option>
+                                <option {% if order.status == 'Out of delivery' %}selected{% endif %}>Out of delivery</option>
+                                <option {% if order.status == 'Completed' %}selected{% endif %}>Completed</option>
+                            </select>
+                            <button type="submit">Update</button>
+                        </form>
+                    </div>
+                {% endif %}
+            {% empty %}
+                <p>No orders out for delivery</p>
+            {% endfor %}
+        </div>
+
+        <!-- Completed -->
+        <div class="order-column">
+            <h2>Completed</h2>
+            {% for order in orders %}
+                {% if order.status == 'Completed' %}
+                    <div class="order-card">
+                        <p><strong>#{{ order.id }} - {{ order.customer_name }}</strong></p>
+                        <p>{{ order.created_at|date:"M d, h:i A" }}</p>
+                        <p>Location: {{ order.address }}</p>
+                        <ul>
+                            {% for item in order.items.all %}
+                                <li><strong>{{ item.name }} x {{ item.quantity }}</strong></li>
+                            {% endfor %}
+                        </ul>
+                        <form method="post" action="{% url 'update_order' order.id %}">
+                            {% csrf_token %}
+                            <select name="status">
+                                <option {% if order.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option {% if order.status == 'Preparing' %}selected{% endif %}>Preparing</option>
+                                <option {% if order.status == 'Out of delivery' %}selected{% endif %}>Out of delivery</option>
+                                <option {% if order.status == 'Completed' %}selected{% endif %}>Completed</option>
+                            </select>
+                            <button type="submit">Update</button>
+                        </form>
+                    </div>
+                {% endif %}
+            {% empty %}
+                <p>No completed orders</p>
+            {% endfor %}
+        </div>
+    </section>
+{% endblock %}

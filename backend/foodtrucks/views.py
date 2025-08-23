@@ -11,25 +11,26 @@ def manage_menu(request):
     except FoodTruck.DoesNotExist:
         messages.error(request, "You must register your food truck first.")
         return redirect('dashboard_owner')  # or registration view
-
     items = MenuItem.objects.filter(food_truck=truck)
 
     if request.method == 'POST':
-        name = request.POST.get('name')
-        description = request.POST.get('description')
-        price = request.POST.get('price')
-
-        if name and price:
-            MenuItem.objects.create(
+            name = request.POST['name']
+            description = request.POST['description']
+            price = request.POST['price']
+            category = request.POST.get('category')
+            image = request.FILES.get('image')
+            if request.FILES.get("image"):  # 📸 Handle file upload
+                image = request.FILES["image"]
+            MenuItem.objects.create(    
                 food_truck=truck,
                 name=name,
                 description=description,
-                price=price
+                price=price,
+                category=category,
+                image=image
             )
-            messages.success(request, "Item added successfully!")
+            messages.success(request, "Item added successfully.")
             return redirect('manage_menu')
-        else:
-            messages.error(request, "Name and Price are required.")
 
     return render(request, 'foodtruck/new_manage_menu.html', {
         'truck': truck,
@@ -76,6 +77,12 @@ def add_menu_item(request):
 
 @login_required
 def edit_menu_item(request, item_id):
+    try:
+        truck = FoodTruck.objects.get(owner=request.user)
+    except FoodTruck.DoesNotExist:
+        messages.error(request, "You must register your food truck first.")
+        return redirect('dashboard_owner')  # or registration view
+    items = MenuItem.objects.filter(food_truck=truck)
     item = get_object_or_404(MenuItem, id=item_id)
 
     if item.food_truck.owner != request.user:
@@ -87,7 +94,6 @@ def edit_menu_item(request, item_id):
         item.description = request.POST['description']
         item.price = request.POST['price']
         item.category = request.POST.get('category')
-
         if request.FILES.get('image'):
             item.image = request.FILES['image']
 
@@ -95,7 +101,11 @@ def edit_menu_item(request, item_id):
         messages.success(request, "Item updated.")
         return redirect('manage_menu')
 
-    return render(request, 'foodtruck/edit_menu_item.html', {'item': item})
+    return render(request, 'foodtruck/new_manage_menu.html', {
+        'item': item,
+        'truck': truck,
+        'items': items,
+        })
 
 @login_required
 def delete_menu_item(request, item_id):
@@ -130,7 +140,7 @@ def owner_orders(request):
     for order in all_orders:
         grouped_orders[order.get_status_display()].append(order)
 
-    return render(request, 'foodtruck/owner_orders.html', {
+    return render(request, 'foodtruck/manage_order.html', {
         'grouped_orders': grouped_orders
     })
 
