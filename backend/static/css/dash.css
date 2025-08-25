@@ -1189,3 +1189,101 @@ tbody tr:hover {
     outline: none;
     transition: border 0.3s;
 }
+
+/* order management */
+.orders-section_owner {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    padding: 20px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+/* Each column */
+.order-column_owner {
+    background-color: #fff4e9;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh; /* Prevent column overflow */
+    box-sizing: border-box;
+}
+
+/* Column title */
+.order-column_owner h2 {
+    font-size: 22px;
+    font-weight: bold;
+    text-align: center;
+    margin-bottom: 10px;
+    color: #333;
+    flex-shrink: 0;
+}
+
+/* Scrollable list inside column */
+.order-list_owner {
+    overflow-y: auto;
+    flex-grow: 1;
+    padding-right: 8px;
+    max-height: calc(85vh - 50px); /* 50px for title */
+    box-sizing: border-box;
+}
+
+.order-list_owner::-webkit-scrollbar {
+    width: 6px;
+}
+.order-list_owner::-webkit-scrollbar-thumb {
+    background: #e2b9a4;
+    border-radius: 10px;
+}
+
+/* Cards */
+.order-card_owner {
+    background-color: #f9d9b7;
+    padding: 12px;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    font-size: 15px;
+    line-height: 1.5;
+    box-sizing: border-box;
+    word-wrap: break-word; /* Break long words */
+}
+
+/* Items list */
+.order-card_owner ul {
+    padding-left: 18px;
+    margin: 8px 0;
+    list-style: disc inside;
+}
+
+/* Form styles */
+.order-card_owner form {
+    display: flex;
+    gap: 10px;
+    margin-top: 10px;
+    flex-wrap: wrap;
+}
+
+.order-card_owner select {
+    padding: 4px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    flex-grow: 1;
+    min-width: 120px;
+}
+
+.order-card_owner button {
+    background-color: #e74c3c;
+    color: #fff;
+    border: none;
+    padding: 6px 10px;
+    border-radius: 5px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.order-card_owner button:hover {
+    background-color: #c0392b;
+}

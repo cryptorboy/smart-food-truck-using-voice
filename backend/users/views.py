@@ -77,15 +77,15 @@ def customer_dashboard(request):
     orders = Order.objects.filter(customer=request.user).order_by('-created_at')
 
     # Get first active order
-    active_order = orders.filter(status__in=['pending', 'preparing', 'on_the_way']).first()
+    active_order = orders.filter(status__in=['pending', 'preparing', 'out_for_delivery']).first()
 
     # Get recent delivered orders for history
-    past_orders = orders.filter(status='completed')[:5]  # limit for dashboard
-
+    past_orders = orders.filter(status='Completed')[:5]  # limit for dashboard
+    print(past_orders)
     context = {
         'active_order': active_order,
         'past_orders': past_orders,
-        'has_more_orders': orders.filter(status='completed').count() > 3
+        'has_more_orders': orders.filter(status='Completed').count() > 3
     }
     return render(request, 'new_customer_dash.html', context)
     # return render(request, 'new_customer_dash.html')
@@ -98,7 +98,6 @@ from django.db.models import Sum
 def owner_dashboard(request):
     # Get logged-in owner’s food truck
     truck = FoodTruck.objects.filter(owner=request.user).first()
-    print(Order.objects.filter(food_truck=truck))
     if not truck:
         return render(request, "owner_dashboard.html", {"error": "No truck registered yet!"})
 
@@ -159,7 +158,6 @@ def nearby_truck_view(request):
 
                 request.session['customer_lat'] = user_lat
                 request.session['customer_lng'] = user_lng
-
             except:
                 messages.error(request, "Invalid coordinates received.")
         elif request.POST.get('location_name'):

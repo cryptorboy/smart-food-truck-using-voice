@@ -118,7 +118,6 @@ def delete_menu_item(request, item_id):
 @login_required
 def owner_orders(request):
     truck = get_object_or_404(FoodTruck, owner=request.user)
-
     if request.method == 'POST':
         order_id = request.POST.get('order_id')
         new_status = request.POST.get('new_status')
@@ -141,7 +140,7 @@ def owner_orders(request):
         grouped_orders[order.get_status_display()].append(order)
 
     return render(request, 'foodtruck/manage_order.html', {
-        'grouped_orders': grouped_orders
+        'grouped_orders': grouped_orders,
     })
 
 @login_required
