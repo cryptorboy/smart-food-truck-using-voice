@@ -12,10 +12,10 @@ class CartItem(models.Model):
 
 class Order(models.Model):
     STATUS_CHOICES = [
-        ('pending', 'Pending'),
-        ('preparing', 'Preparing'),
-        ('out_for_delivery', 'Out for Delivery'),
-        ('completed', 'Completed'),
+        ('pending', 'pending'),
+        ('preparing', 'preparing'),
+        ('out_for_delivery', 'out for delivery'),
+        ('completed', 'completed'),
     ]
     PAYMENT_CHOICES = [
         ('COD', 'Cash on Delivery'),

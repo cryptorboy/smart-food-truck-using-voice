@@ -857,12 +857,14 @@ a.confirm-btn {
   color: #333;
 }
 
-.order-items {
+/* .order-items {
   margin-top: 12px;
   padding-left: 20px;
   font-size: 14px;
   color: #444;
-}
+  
+} */
+
 
 .order-map {
   height: 250px;

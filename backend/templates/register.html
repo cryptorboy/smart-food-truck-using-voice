@@ -20,9 +20,13 @@
       <h2>Resister</h2>
       <p class="subtext">Hey, Just a few quick things<br>to get started</p>
 
-      {% for message in messages %}
-        <p class="message">{{ message }}</p>
-      {% endfor %}
+      {% if messages %}
+          {% for message in messages %}
+              {% if 'register' in message.tags %}
+                  <p class="message">{{ message }}</p>
+              {% endif %}
+          {% endfor %}
+      {% endif %}
 
       <label for="user_type">Resister as</label>
       <select name="user_type" required>

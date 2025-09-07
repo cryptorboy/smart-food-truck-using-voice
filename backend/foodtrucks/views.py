@@ -130,10 +130,10 @@ def owner_orders(request):
     all_orders = Order.objects.filter(food_truck=truck).select_related('customer').prefetch_related('items__menu_item')
 
     grouped_orders = {
-        'Pending': [],
-        'Preparing': [],
-        'Out for Delivery': [],
-        'Completed': []
+        'pending': [],
+        'preparing': [],
+        'out for delivery': [],
+        'completed': []
     }
 
     for order in all_orders:
@@ -149,8 +149,8 @@ def update_order_status(request, order_id):
     if order.status == 'pending':
         order.status = 'preparing'
     elif order.status == 'preparing':
-        order.status = 'out_for_delivery'
-    elif order.status == 'out_for_delivery':
+        order.status = 'out for delivery'
+    elif order.status == 'out for delivery':
         order.status = 'completed'
     order.save()
     return redirect('owner_orders')

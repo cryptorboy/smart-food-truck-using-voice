@@ -34,11 +34,11 @@
                             alt="{{ order.food_truck.name }}" 
                             class="truck-img">
                         <p class="truck-name">{{ order.food_truck.name }}</p>
-                        <p class="order-items">
+                        <!-- <p class="order-items">
                             {% for item in order.items.all %}
                                 {{ item.menu_item.name }}{% if not forloop.last %}, {% endif %}
                             {% endfor %}
-                        </p>
+                        </p> -->
                         <p class="order-total">₹{{ order.total_amount }}</p>
                         <p class="order-date">{{ order.created_at|date:"M d, Y" }}</p>
                     </div>

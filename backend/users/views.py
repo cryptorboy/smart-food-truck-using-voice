@@ -16,52 +16,90 @@ from foodtrucks.models import FoodTruck,MenuItem
 from core.models import Order
 from .models import Contact
 from django.utils.timezone import now
+from django.views.decorators.csrf import csrf_protect
+from django.db import transaction
+from django.shortcuts import render, redirect, get_object_or_404
+
 load_dotenv()
 
+@csrf_protect
 def register_view(request):
     if request.method == 'POST':
-        username = request.POST['username']
-        email = request.POST['email']
-        password = request.POST['password']
-        confirm_password = request.POST['confirm_password']
-        user_type = request.POST['user_type']
+        username = request.POST.get('username', '').strip()
+        email = request.POST.get('email', '').strip()
+        password = request.POST.get('password', '')
+        confirm_password = request.POST.get('confirm_password', '')
+        user_type = request.POST.get('user_type', '')
+
+        # ✅ Basic validations
+        if not all([username, email, password, confirm_password, user_type]):
+            messages.error(request, "All fields are required.", extra_tags='register')
+            return redirect('register')
 
         if password != confirm_password:
-            messages.error(request, "Passwords do not match.")
+            messages.error(request, "Passwords do not match.", extra_tags='register')
+            return redirect('register')
+
+        if len(password) < 6:
+            messages.error(request, "Password must be at least 6 characters long.", extra_tags='register')
             return redirect('register')
 
         if User.objects.filter(username=username).exists():
-            messages.error(request, "Username already exists.")
+            messages.error(request, "Username already exists.", extra_tags='register')
             return redirect('register')
 
-        user = User.objects.create_user(username=username, email=email, password=password)
-        user.userprofile.user_type = user_type
-        user.userprofile.save()
-        messages.success(request, "Registration successful! Please log in.")
-        return redirect('login')
+        if User.objects.filter(email=email).exists():
+            messages.error(request, "Email already registered.", extra_tags='register')
+            return redirect('register')
+
+        try:
+            # ✅ Create user and profile atomically
+            with transaction.atomic():
+                user = User.objects.create_user(username=username, email=email, password=password)
+                UserProfile.objects.create(user=user, user_type=user_type)
+
+            messages.success(request, "Registration successful! Please log in.", extra_tags='register')
+            return redirect('login')
+
+        except Exception as e:
+            messages.error(request, f"An error occurred: {str(e)}", extra_tags='register')
+            return redirect('register')
 
     return render(request, 'register.html')
 
 
+@csrf_protect
 def login_view(request):
     if request.method == 'POST':
-        username = request.POST['username']
-        password = request.POST['password']
+        username = request.POST.get('username', '').strip()
+        password = request.POST.get('password', '').strip()
 
-        user = authenticate(username=username, password=password)
-        if user:
-            login(request, user)
-            user_type = user.userprofile.user_type
-            if user_type == 'customer':
-                return redirect('dashboard_customer')
-            else:
-                return redirect('owner_dashboard')
-        else:
-            messages.error(request, "Invalid credentials.")
+        if not username or not password:
+            messages.error(request, "Username and password are required.", extra_tags='login')
             return redirect('login')
 
-    return render(request, 'login.html')
+        user = authenticate(request, username=username, password=password)
 
+        if user is not None:
+            if user.is_active:
+                login(request, user)
+
+                # ✅ Check user_type safely
+                user_type = getattr(getattr(user, 'userprofile', None), 'user_type', None)
+                if user_type == 'customer':
+                    return redirect('dashboard_customer')
+                elif user_type == 'owner':
+                    return redirect('owner_dashboard')
+                else:
+                    return redirect('home')  # fallback if user_type missing
+            else:
+                messages.error(request, "Your account is disabled.", extra_tags='login')
+        else:
+            messages.error(request, "Invalid username or password.", extra_tags='login')
+
+        return redirect('login')
+
+    return render(request, 'login.html')
 
 def logout_view(request):
     logout(request)
@@ -103,11 +141,12 @@ def owner_dashboard(request):
 
     # Active orders
     active_orders = (
-        Order.objects.filter(food_truck=truck, status__in=["preparing", "out_for_delivery"])
+        Order.objects.filter(food_truck=truck.id, status__in=["preparing", "out for delivery"])
     )
     pending_orders = (
-        Order.objects.filter(food_truck=truck, status__in=["pending"])
+        Order.objects.filter(food_truck_id=truck.id, status__in=["pending"])
     )
+    print(Order.objects.filter(food_truck=truck.id, status__in=["preparing", "out for delivery"]))
 
     today = now().date()
     total_earnings = (
@@ -127,7 +166,6 @@ def owner_dashboard(request):
         "pending_order": pending_orders.count(),
         "active_order_count": active_orders.count(),
     }
-    print(context)
     return render(request, "new_owner_dashboard.html", context)
 
 def nearby_truck_view(request):
