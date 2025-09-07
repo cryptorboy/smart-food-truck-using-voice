@@ -118,7 +118,7 @@ def customer_dashboard(request):
     active_order = orders.filter(status__in=['pending', 'preparing', 'out_for_delivery']).first()
 
     # Get recent delivered orders for history
-    past_orders = orders.filter(status='Completed')[:5]  # limit for dashboard
+    past_orders = orders.filter(status='completed')[:5]  # limit for dashboard
     print(past_orders)
     context = {
         'active_order': active_order,
